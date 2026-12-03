@@ -1,2 +1,2 @@
-faker>=30.0
-holidays>=0.50
+faker==40.69.0
+holidays==0.110
