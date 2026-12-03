@@ -33,7 +33,19 @@
             <h2>API Documentation</h2>
                 <ul class="memberlist">
             <li>
+                    <a class="variable" href="#EXISTING_PRODUCT_MAX_AGE_DAYS">EXISTING_PRODUCT_MAX_AGE_DAYS</a>
+            </li>
+            <li>
                     <a class="variable" href="#NEW_PRODUCT_SHARE">NEW_PRODUCT_SHARE</a>
+            </li>
+            <li>
+                    <a class="variable" href="#NEW_PRODUCT_DELAY_DAYS">NEW_PRODUCT_DELAY_DAYS</a>
+            </li>
+            <li>
+                    <a class="variable" href="#NEW_PRODUCT_MIN_LIFETIME_DAYS">NEW_PRODUCT_MIN_LIFETIME_DAYS</a>
+            </li>
+            <li>
+                    <a class="variable" href="#MIN_PERIOD_DAYS">MIN_PERIOD_DAYS</a>
             </li>
             <li>
                     <a class="variable" href="#EDITED_PRODUCT_SHARE">EDITED_PRODUCT_SHARE</a>
@@ -156,166 +168,211 @@ i ostatniej edycji karty produktu.</p>
 </span><span id="L-11"><a href="#L-11"><span class="linenos"> 11</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">random</span><span class="w"> </span><span class="kn">import</span> <span class="n">Random</span>
 </span><span id="L-12"><a href="#L-12"><span class="linenos"> 12</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NamedTuple</span>
 </span><span id="L-13"><a href="#L-13"><span class="linenos"> 13</span></a>
-</span><span id="L-14"><a href="#L-14"><span class="linenos"> 14</span></a><span class="n">NEW_PRODUCT_SHARE</span> <span class="o">=</span> <span class="mf">0.15</span>
-</span><span id="L-15"><a href="#L-15"><span class="linenos"> 15</span></a><span class="n">EDITED_PRODUCT_SHARE</span> <span class="o">=</span> <span class="mf">0.3</span>
+</span><span id="L-14"><a href="#L-14"><span class="linenos"> 14</span></a><span class="n">EXISTING_PRODUCT_MAX_AGE_DAYS</span> <span class="o">=</span> <span class="mi">365</span>
+</span><span id="L-15"><a href="#L-15"><span class="linenos"> 15</span></a><span class="sd">"""Produkty istniejące przed początkiem okresu powstały najwyżej tyle dni wcześniej."""</span>
 </span><span id="L-16"><a href="#L-16"><span class="linenos"> 16</span></a>
-</span><span id="L-17"><a href="#L-17"><span class="linenos"> 17</span></a>
-</span><span id="L-18"><a href="#L-18"><span class="linenos"> 18</span></a><span class="k">class</span><span class="w"> </span><span class="nc">CatalogItem</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
-</span><span id="L-19"><a href="#L-19"><span class="linenos"> 19</span></a><span class="w">    </span><span class="sd">"""Pozycja katalogu, z której powstaje jeden produkt.</span>
-</span><span id="L-20"><a href="#L-20"><span class="linenos"> 20</span></a>
-</span><span id="L-21"><a href="#L-21"><span class="linenos"> 21</span></a><span class="sd">    Attributes:</span>
-</span><span id="L-22"><a href="#L-22"><span class="linenos"> 22</span></a><span class="sd">        sku: Unikalny kod magazynowy.</span>
-</span><span id="L-23"><a href="#L-23"><span class="linenos"> 23</span></a><span class="sd">        name: Nazwa produktu.</span>
-</span><span id="L-24"><a href="#L-24"><span class="linenos"> 24</span></a><span class="sd">        category: Kategoria: Elektronika, Kable, Akcesoria albo Inne.</span>
-</span><span id="L-25"><a href="#L-25"><span class="linenos"> 25</span></a><span class="sd">        unit: Jednostka miary: ``szt.``, ``m`` albo ``kg``.</span>
-</span><span id="L-26"><a href="#L-26"><span class="linenos"> 26</span></a><span class="sd">        unit_weight_kg: Waga jednej jednostki w kilogramach.</span>
-</span><span id="L-27"><a href="#L-27"><span class="linenos"> 27</span></a><span class="sd">        purchase_price: Cena zakupu jednej jednostki w złotych.</span>
-</span><span id="L-28"><a href="#L-28"><span class="linenos"> 28</span></a><span class="sd">        min_stock: Próg alarmowy niskiego stanu.</span>
-</span><span id="L-29"><a href="#L-29"><span class="linenos"> 29</span></a><span class="sd">    """</span>
-</span><span id="L-30"><a href="#L-30"><span class="linenos"> 30</span></a>
-</span><span id="L-31"><a href="#L-31"><span class="linenos"> 31</span></a>    <span class="n">sku</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="L-32"><a href="#L-32"><span class="linenos"> 32</span></a>    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="L-33"><a href="#L-33"><span class="linenos"> 33</span></a>    <span class="n">category</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="L-34"><a href="#L-34"><span class="linenos"> 34</span></a>    <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="L-35"><a href="#L-35"><span class="linenos"> 35</span></a>    <span class="n">unit_weight_kg</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="L-36"><a href="#L-36"><span class="linenos"> 36</span></a>    <span class="n">purchase_price</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="L-37"><a href="#L-37"><span class="linenos"> 37</span></a>    <span class="n">min_stock</span><span class="p">:</span> <span class="nb">int</span>
+</span><span id="L-17"><a href="#L-17"><span class="linenos"> 17</span></a><span class="n">NEW_PRODUCT_SHARE</span> <span class="o">=</span> <span class="mf">0.15</span>
+</span><span id="L-18"><a href="#L-18"><span class="linenos"> 18</span></a><span class="sd">"""Udział produktów, które pojawiają się dopiero w trakcie okresu."""</span>
+</span><span id="L-19"><a href="#L-19"><span class="linenos"> 19</span></a>
+</span><span id="L-20"><a href="#L-20"><span class="linenos"> 20</span></a><span class="n">NEW_PRODUCT_DELAY_DAYS</span> <span class="o">=</span> <span class="mi">14</span>
+</span><span id="L-21"><a href="#L-21"><span class="linenos"> 21</span></a><span class="sd">"""Nowy produkt pojawia się najwcześniej tyle dni po początku okresu."""</span>
+</span><span id="L-22"><a href="#L-22"><span class="linenos"> 22</span></a>
+</span><span id="L-23"><a href="#L-23"><span class="linenos"> 23</span></a><span class="n">NEW_PRODUCT_MIN_LIFETIME_DAYS</span> <span class="o">=</span> <span class="mi">30</span>
+</span><span id="L-24"><a href="#L-24"><span class="linenos"> 24</span></a><span class="sd">"""Nowy produkt pojawia się najpóźniej tyle dni przed końcem okresu, żeby zdążył mieć ruchy."""</span>
+</span><span id="L-25"><a href="#L-25"><span class="linenos"> 25</span></a>
+</span><span id="L-26"><a href="#L-26"><span class="linenos"> 26</span></a><span class="n">MIN_PERIOD_DAYS</span> <span class="o">=</span> <span class="n">NEW_PRODUCT_DELAY_DAYS</span> <span class="o">+</span> <span class="n">NEW_PRODUCT_MIN_LIFETIME_DAYS</span>
+</span><span id="L-27"><a href="#L-27"><span class="linenos"> 27</span></a><span class="sd">"""Najkrótszy okres, w którym zmieszczą się daty utworzenia nowych produktów."""</span>
+</span><span id="L-28"><a href="#L-28"><span class="linenos"> 28</span></a>
+</span><span id="L-29"><a href="#L-29"><span class="linenos"> 29</span></a><span class="n">EDITED_PRODUCT_SHARE</span> <span class="o">=</span> <span class="mf">0.3</span>
+</span><span id="L-30"><a href="#L-30"><span class="linenos"> 30</span></a><span class="sd">"""Udział produktów, których karta była edytowana po utworzeniu."""</span>
+</span><span id="L-31"><a href="#L-31"><span class="linenos"> 31</span></a>
+</span><span id="L-32"><a href="#L-32"><span class="linenos"> 32</span></a>
+</span><span id="L-33"><a href="#L-33"><span class="linenos"> 33</span></a><span class="k">class</span><span class="w"> </span><span class="nc">CatalogItem</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+</span><span id="L-34"><a href="#L-34"><span class="linenos"> 34</span></a><span class="w">    </span><span class="sd">"""Pozycja katalogu, z której powstaje jeden produkt."""</span>
+</span><span id="L-35"><a href="#L-35"><span class="linenos"> 35</span></a>
+</span><span id="L-36"><a href="#L-36"><span class="linenos"> 36</span></a>    <span class="n">sku</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="L-37"><a href="#L-37"><span class="linenos"> 37</span></a><span class="w">    </span><span class="sd">"""Unikalny kod magazynowy."""</span>
 </span><span id="L-38"><a href="#L-38"><span class="linenos"> 38</span></a>
-</span><span id="L-39"><a href="#L-39"><span class="linenos"> 39</span></a>
-</span><span id="L-40"><a href="#L-40"><span class="linenos"> 40</span></a><span class="n">CATALOG</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="L-41"><a href="#L-41"><span class="linenos"> 41</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"LAPTOP-THINKPAD-T16"</span><span class="p">,</span> <span class="s2">"Lenovo ThinkPad T16 Gen 2"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"1.810"</span><span class="p">,</span> <span class="s2">"4200.00"</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
-</span><span id="L-42"><a href="#L-42"><span class="linenos"> 42</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"LAPTOP-THINKPAD-X1"</span><span class="p">,</span> <span class="s2">"Lenovo ThinkPad X1 Carbon Gen 11"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"1.120"</span><span class="p">,</span> <span class="s2">"6900.00"</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
-</span><span id="L-43"><a href="#L-43"><span class="linenos"> 43</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"LAPTOP-LATITUDE-5440"</span><span class="p">,</span> <span class="s2">"Dell Latitude 5440"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"1.450"</span><span class="p">,</span> <span class="s2">"3700.00"</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
-</span><span id="L-44"><a href="#L-44"><span class="linenos"> 44</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"LAPTOP-ELITEBOOK-840"</span><span class="p">,</span> <span class="s2">"HP EliteBook 840 G10"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"1.360"</span><span class="p">,</span> <span class="s2">"4800.00"</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span>
-</span><span id="L-45"><a href="#L-45"><span class="linenos"> 45</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"LAPTOP-PROBOOK-450"</span><span class="p">,</span> <span class="s2">"HP ProBook 450 G10"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"1.790"</span><span class="p">,</span> <span class="s2">"3100.00"</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span>
-</span><span id="L-46"><a href="#L-46"><span class="linenos"> 46</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"MONITOR-DELL-P2423D"</span><span class="p">,</span> <span class="s2">"Monitor Dell P2423D 23,8</span><span class="se">\"</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"5.550"</span><span class="p">,</span> <span class="s2">"899.00"</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span>
-</span><span id="L-47"><a href="#L-47"><span class="linenos"> 47</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"MONITOR-DELL-U2724D"</span><span class="p">,</span> <span class="s2">"Monitor Dell UltraSharp U2724D 27</span><span class="se">\"</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"6.700"</span><span class="p">,</span> <span class="s2">"1899.00"</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
-</span><span id="L-48"><a href="#L-48"><span class="linenos"> 48</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"MONITOR-LG-27UL500"</span><span class="p">,</span> <span class="s2">"Monitor LG 27UL500-W 27</span><span class="se">\"</span><span class="s2"> 4K"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"5.400"</span><span class="p">,</span> <span class="s2">"1099.00"</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span>
-</span><span id="L-49"><a href="#L-49"><span class="linenos"> 49</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"MONITOR-SAMSUNG-S24C450"</span><span class="p">,</span> <span class="s2">"Monitor Samsung S24C450 24</span><span class="se">\"</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"3.900"</span><span class="p">,</span> <span class="s2">"549.00"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
-</span><span id="L-50"><a href="#L-50"><span class="linenos"> 50</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"NET-TPLINK-AX55"</span><span class="p">,</span> <span class="s2">"Router TP-Link Archer AX55"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.520"</span><span class="p">,</span> <span class="s2">"289.00"</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span>
-</span><span id="L-51"><a href="#L-51"><span class="linenos"> 51</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"NET-MIKROTIK-HAP-AX2"</span><span class="p">,</span> <span class="s2">"Router MikroTik hAP ax2"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.350"</span><span class="p">,</span> <span class="s2">"349.00"</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
-</span><span id="L-52"><a href="#L-52"><span class="linenos"> 52</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"NET-UBIQUITI-USW-LITE-8"</span><span class="p">,</span> <span class="s2">"Switch Ubiquiti UniFi Switch Lite 8 PoE"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.540"</span><span class="p">,</span> <span class="s2">"459.00"</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span>
-</span><span id="L-53"><a href="#L-53"><span class="linenos"> 53</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"NET-CISCO-CBS110-24T"</span><span class="p">,</span> <span class="s2">"Switch Cisco CBS110-24T"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"2.550"</span><span class="p">,</span> <span class="s2">"699.00"</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
-</span><span id="L-54"><a href="#L-54"><span class="linenos"> 54</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"SSD-SAMSUNG-990PRO-1TB"</span><span class="p">,</span> <span class="s2">"Dysk SSD Samsung 990 PRO 1 TB"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.009"</span><span class="p">,</span> <span class="s2">"389.00"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
-</span><span id="L-55"><a href="#L-55"><span class="linenos"> 55</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"SSD-KINGSTON-NV2-1TB"</span><span class="p">,</span> <span class="s2">"Dysk SSD Kingston NV2 1 TB"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.007"</span><span class="p">,</span> <span class="s2">"219.00"</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
-</span><span id="L-56"><a href="#L-56"><span class="linenos"> 56</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"SSD-CRUCIAL-MX500-1TB"</span><span class="p">,</span> <span class="s2">"Dysk SSD Crucial MX500 1 TB SATA"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.045"</span><span class="p">,</span> <span class="s2">"279.00"</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span>
-</span><span id="L-57"><a href="#L-57"><span class="linenos"> 57</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"PRINTER-BROTHER-HL-L2350DW"</span><span class="p">,</span> <span class="s2">"Drukarka laserowa Brother HL-L2350DW"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"7.200"</span><span class="p">,</span> <span class="s2">"499.00"</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
-</span><span id="L-58"><a href="#L-58"><span class="linenos"> 58</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"UPS-APC-BX700"</span><span class="p">,</span> <span class="s2">"Zasilacz UPS APC Back-UPS 700 VA"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"5.500"</span><span class="p">,</span> <span class="s2">"399.00"</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
-</span><span id="L-59"><a href="#L-59"><span class="linenos"> 59</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-UTP-KAT6"</span><span class="p">,</span> <span class="s2">"Kabel U/UTP kat. 6"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">,</span> <span class="s2">"0.040"</span><span class="p">,</span> <span class="s2">"1.45"</span><span class="p">,</span> <span class="mi">1000</span><span class="p">),</span>
-</span><span id="L-60"><a href="#L-60"><span class="linenos"> 60</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-FTP-KAT6A"</span><span class="p">,</span> <span class="s2">"Kabel F/FTP kat. 6A"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">,</span> <span class="s2">"0.065"</span><span class="p">,</span> <span class="s2">"3.20"</span><span class="p">,</span> <span class="mi">500</span><span class="p">),</span>
-</span><span id="L-61"><a href="#L-61"><span class="linenos"> 61</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-YDY-3X2-5"</span><span class="p">,</span> <span class="s2">"Przewód YDY 3x2,5 mm²"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">,</span> <span class="s2">"0.125"</span><span class="p">,</span> <span class="s2">"5.90"</span><span class="p">,</span> <span class="mi">800</span><span class="p">),</span>
-</span><span id="L-62"><a href="#L-62"><span class="linenos"> 62</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-RG6"</span><span class="p">,</span> <span class="s2">"Kabel koncentryczny RG-6"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">,</span> <span class="s2">"0.050"</span><span class="p">,</span> <span class="s2">"1.80"</span><span class="p">,</span> <span class="mi">500</span><span class="p">),</span>
-</span><span id="L-63"><a href="#L-63"><span class="linenos"> 63</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-FIBER-SM-4J"</span><span class="p">,</span> <span class="s2">"Kabel światłowodowy SM 4J"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">,</span> <span class="s2">"0.035"</span><span class="p">,</span> <span class="s2">"2.60"</span><span class="p">,</span> <span class="mi">600</span><span class="p">),</span>
-</span><span id="L-64"><a href="#L-64"><span class="linenos"> 64</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-PATCH-KAT6-1M"</span><span class="p">,</span> <span class="s2">"Patchcord U/UTP kat. 6 1 m"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.040"</span><span class="p">,</span> <span class="s2">"6.50"</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span>
-</span><span id="L-65"><a href="#L-65"><span class="linenos"> 65</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-PATCH-KAT6-3M"</span><span class="p">,</span> <span class="s2">"Patchcord U/UTP kat. 6 3 m"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.090"</span><span class="p">,</span> <span class="s2">"10.50"</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span>
-</span><span id="L-66"><a href="#L-66"><span class="linenos"> 66</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-HDMI21-2M"</span><span class="p">,</span> <span class="s2">"Kabel HDMI 2.1 2 m"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.140"</span><span class="p">,</span> <span class="s2">"34.00"</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span>
-</span><span id="L-67"><a href="#L-67"><span class="linenos"> 67</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-DP14-2M"</span><span class="p">,</span> <span class="s2">"Kabel DisplayPort 1.4 2 m"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.135"</span><span class="p">,</span> <span class="s2">"41.00"</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
-</span><span id="L-68"><a href="#L-68"><span class="linenos"> 68</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-USBC-1M"</span><span class="p">,</span> <span class="s2">"Kabel USB-C – USB-C 100 W 1 m"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.045"</span><span class="p">,</span> <span class="s2">"19.00"</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span>
-</span><span id="L-69"><a href="#L-69"><span class="linenos"> 69</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"ACC-LOGI-MX-MASTER-3S"</span><span class="p">,</span> <span class="s2">"Mysz Logitech MX Master 3S"</span><span class="p">,</span> <span class="s2">"Akcesoria"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.141"</span><span class="p">,</span> <span class="s2">"339.00"</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span>
-</span><span id="L-70"><a href="#L-70"><span class="linenos"> 70</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"ACC-LOGI-M185"</span><span class="p">,</span> <span class="s2">"Mysz bezprzewodowa Logitech M185"</span><span class="p">,</span> <span class="s2">"Akcesoria"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.075"</span><span class="p">,</span> <span class="s2">"49.00"</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span>
-</span><span id="L-71"><a href="#L-71"><span class="linenos"> 71</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"ACC-LOGI-MX-KEYS-S"</span><span class="p">,</span> <span class="s2">"Klawiatura Logitech MX Keys S"</span><span class="p">,</span> <span class="s2">"Akcesoria"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.810"</span><span class="p">,</span> <span class="s2">"449.00"</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
-</span><span id="L-72"><a href="#L-72"><span class="linenos"> 72</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"ACC-DELL-KB216"</span><span class="p">,</span> <span class="s2">"Klawiatura Dell KB216"</span><span class="p">,</span> <span class="s2">"Akcesoria"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.500"</span><span class="p">,</span> <span class="s2">"59.00"</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
-</span><span id="L-73"><a href="#L-73"><span class="linenos"> 73</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"ACC-DELL-WD19S"</span><span class="p">,</span> <span class="s2">"Stacja dokująca Dell WD19S"</span><span class="p">,</span> <span class="s2">"Akcesoria"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"1.400"</span><span class="p">,</span> <span class="s2">"799.00"</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span>
-</span><span id="L-74"><a href="#L-74"><span class="linenos"> 74</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"ACC-JABRA-EVOLVE2-40"</span><span class="p">,</span> <span class="s2">"Słuchawki Jabra Evolve2 40"</span><span class="p">,</span> <span class="s2">"Akcesoria"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.140"</span><span class="p">,</span> <span class="s2">"389.00"</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span>
-</span><span id="L-75"><a href="#L-75"><span class="linenos"> 75</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"ACC-LOGI-C920"</span><span class="p">,</span> <span class="s2">"Kamera internetowa Logitech C920"</span><span class="p">,</span> <span class="s2">"Akcesoria"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.162"</span><span class="p">,</span> <span class="s2">"289.00"</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
-</span><span id="L-76"><a href="#L-76"><span class="linenos"> 76</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"ACC-BAG-15-6"</span><span class="p">,</span> <span class="s2">"Torba na laptopa 15,6</span><span class="se">\"</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"Akcesoria"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.650"</span><span class="p">,</span> <span class="s2">"119.00"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
-</span><span id="L-77"><a href="#L-77"><span class="linenos"> 77</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"MAT-CABLE-TIES-200"</span><span class="p">,</span> <span class="s2">"Opaski zaciskowe 200 mm (luzem)"</span><span class="p">,</span> <span class="s2">"Inne"</span><span class="p">,</span> <span class="s2">"kg"</span><span class="p">,</span> <span class="s2">"1.000"</span><span class="p">,</span> <span class="s2">"38.00"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
-</span><span id="L-78"><a href="#L-78"><span class="linenos"> 78</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"MAT-STRETCH-FILM"</span><span class="p">,</span> <span class="s2">"Folia stretch 23 µm"</span><span class="p">,</span> <span class="s2">"Inne"</span><span class="p">,</span> <span class="s2">"kg"</span><span class="p">,</span> <span class="s2">"1.000"</span><span class="p">,</span> <span class="s2">"9.50"</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span>
-</span><span id="L-79"><a href="#L-79"><span class="linenos"> 79</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"MAT-ARCTIC-MX4"</span><span class="p">,</span> <span class="s2">"Pasta termoprzewodząca Arctic MX-4 4 g"</span><span class="p">,</span> <span class="s2">"Inne"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.010"</span><span class="p">,</span> <span class="s2">"19.00"</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
-</span><span id="L-80"><a href="#L-80"><span class="linenos"> 80</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"MAT-AIR-DUSTER"</span><span class="p">,</span> <span class="s2">"Sprężone powietrze 400 ml"</span><span class="p">,</span> <span class="s2">"Inne"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.290"</span><span class="p">,</span> <span class="s2">"14.00"</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span>
-</span><span id="L-81"><a href="#L-81"><span class="linenos"> 81</span></a><span class="p">]</span>
-</span><span id="L-82"><a href="#L-82"><span class="linenos"> 82</span></a>
-</span><span id="L-83"><a href="#L-83"><span class="linenos"> 83</span></a><span class="n">PURCHASE_PRICES</span> <span class="o">=</span> <span class="p">{</span><span class="n">item</span><span class="o">.</span><span class="n">sku</span><span class="p">:</span> <span class="n">Decimal</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">purchase_price</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">CATALOG</span><span class="p">}</span>
-</span><span id="L-84"><a href="#L-84"><span class="linenos"> 84</span></a>
-</span><span id="L-85"><a href="#L-85"><span class="linenos"> 85</span></a>
-</span><span id="L-86"><a href="#L-86"><span class="linenos"> 86</span></a><span class="nd">@dataclass</span>
-</span><span id="L-87"><a href="#L-87"><span class="linenos"> 87</span></a><span class="k">class</span><span class="w"> </span><span class="nc">Product</span><span class="p">:</span>
-</span><span id="L-88"><a href="#L-88"><span class="linenos"> 88</span></a><span class="w">    </span><span class="sd">"""Jeden wiersz tabeli ``products``.</span>
-</span><span id="L-89"><a href="#L-89"><span class="linenos"> 89</span></a>
-</span><span id="L-90"><a href="#L-90"><span class="linenos"> 90</span></a><span class="sd">    Attributes:</span>
-</span><span id="L-91"><a href="#L-91"><span class="linenos"> 91</span></a><span class="sd">        id: Identyfikator produktu.</span>
-</span><span id="L-92"><a href="#L-92"><span class="linenos"> 92</span></a><span class="sd">        sku: Unikalny kod magazynowy.</span>
-</span><span id="L-93"><a href="#L-93"><span class="linenos"> 93</span></a><span class="sd">        name: Nazwa produktu.</span>
-</span><span id="L-94"><a href="#L-94"><span class="linenos"> 94</span></a><span class="sd">        category: Kategoria towaru.</span>
-</span><span id="L-95"><a href="#L-95"><span class="linenos"> 95</span></a><span class="sd">        unit: Jednostka miary.</span>
-</span><span id="L-96"><a href="#L-96"><span class="linenos"> 96</span></a><span class="sd">        unit_weight_kg: Waga jednej jednostki w kilogramach.</span>
-</span><span id="L-97"><a href="#L-97"><span class="linenos"> 97</span></a><span class="sd">        min_stock: Próg alarmowy niskiego stanu.</span>
-</span><span id="L-98"><a href="#L-98"><span class="linenos"> 98</span></a><span class="sd">        created_at: Moment dodania produktu do bazy.</span>
-</span><span id="L-99"><a href="#L-99"><span class="linenos"> 99</span></a><span class="sd">        updated_at: Moment ostatniej edycji karty produktu.</span>
-</span><span id="L-100"><a href="#L-100"><span class="linenos">100</span></a><span class="sd">    """</span>
+</span><span id="L-39"><a href="#L-39"><span class="linenos"> 39</span></a>    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="L-40"><a href="#L-40"><span class="linenos"> 40</span></a><span class="w">    </span><span class="sd">"""Nazwa produktu."""</span>
+</span><span id="L-41"><a href="#L-41"><span class="linenos"> 41</span></a>
+</span><span id="L-42"><a href="#L-42"><span class="linenos"> 42</span></a>    <span class="n">category</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="L-43"><a href="#L-43"><span class="linenos"> 43</span></a><span class="w">    </span><span class="sd">"""Kategoria: Elektronika, Kable, Akcesoria albo Inne."""</span>
+</span><span id="L-44"><a href="#L-44"><span class="linenos"> 44</span></a>
+</span><span id="L-45"><a href="#L-45"><span class="linenos"> 45</span></a>    <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="L-46"><a href="#L-46"><span class="linenos"> 46</span></a><span class="w">    </span><span class="sd">"""Jednostka miary: ``szt.``, ``m`` albo ``kg``."""</span>
+</span><span id="L-47"><a href="#L-47"><span class="linenos"> 47</span></a>
+</span><span id="L-48"><a href="#L-48"><span class="linenos"> 48</span></a>    <span class="n">unit_weight_kg</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="L-49"><a href="#L-49"><span class="linenos"> 49</span></a><span class="w">    </span><span class="sd">"""Waga jednej jednostki w kilogramach."""</span>
+</span><span id="L-50"><a href="#L-50"><span class="linenos"> 50</span></a>
+</span><span id="L-51"><a href="#L-51"><span class="linenos"> 51</span></a>    <span class="n">purchase_price</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="L-52"><a href="#L-52"><span class="linenos"> 52</span></a><span class="w">    </span><span class="sd">"""Cena zakupu jednej jednostki w złotych."""</span>
+</span><span id="L-53"><a href="#L-53"><span class="linenos"> 53</span></a>
+</span><span id="L-54"><a href="#L-54"><span class="linenos"> 54</span></a>    <span class="n">min_stock</span><span class="p">:</span> <span class="nb">int</span>
+</span><span id="L-55"><a href="#L-55"><span class="linenos"> 55</span></a><span class="w">    </span><span class="sd">"""Próg alarmowy niskiego stanu."""</span>
+</span><span id="L-56"><a href="#L-56"><span class="linenos"> 56</span></a>
+</span><span id="L-57"><a href="#L-57"><span class="linenos"> 57</span></a>
+</span><span id="L-58"><a href="#L-58"><span class="linenos"> 58</span></a><span class="n">CATALOG</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="L-59"><a href="#L-59"><span class="linenos"> 59</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"LAPTOP-THINKPAD-T16"</span><span class="p">,</span> <span class="s2">"Lenovo ThinkPad T16 Gen 2"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"1.810"</span><span class="p">,</span> <span class="s2">"4200.00"</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+</span><span id="L-60"><a href="#L-60"><span class="linenos"> 60</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"LAPTOP-THINKPAD-X1"</span><span class="p">,</span> <span class="s2">"Lenovo ThinkPad X1 Carbon Gen 11"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"1.120"</span><span class="p">,</span> <span class="s2">"6900.00"</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
+</span><span id="L-61"><a href="#L-61"><span class="linenos"> 61</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"LAPTOP-LATITUDE-5440"</span><span class="p">,</span> <span class="s2">"Dell Latitude 5440"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"1.450"</span><span class="p">,</span> <span class="s2">"3700.00"</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+</span><span id="L-62"><a href="#L-62"><span class="linenos"> 62</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"LAPTOP-ELITEBOOK-840"</span><span class="p">,</span> <span class="s2">"HP EliteBook 840 G10"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"1.360"</span><span class="p">,</span> <span class="s2">"4800.00"</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span>
+</span><span id="L-63"><a href="#L-63"><span class="linenos"> 63</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"LAPTOP-PROBOOK-450"</span><span class="p">,</span> <span class="s2">"HP ProBook 450 G10"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"1.790"</span><span class="p">,</span> <span class="s2">"3100.00"</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span>
+</span><span id="L-64"><a href="#L-64"><span class="linenos"> 64</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"MONITOR-DELL-P2423D"</span><span class="p">,</span> <span class="s2">"Monitor Dell P2423D 23,8</span><span class="se">\"</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"5.550"</span><span class="p">,</span> <span class="s2">"899.00"</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span>
+</span><span id="L-65"><a href="#L-65"><span class="linenos"> 65</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"MONITOR-DELL-U2724D"</span><span class="p">,</span> <span class="s2">"Monitor Dell UltraSharp U2724D 27</span><span class="se">\"</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"6.700"</span><span class="p">,</span> <span class="s2">"1899.00"</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
+</span><span id="L-66"><a href="#L-66"><span class="linenos"> 66</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"MONITOR-LG-27UL500"</span><span class="p">,</span> <span class="s2">"Monitor LG 27UL500-W 27</span><span class="se">\"</span><span class="s2"> 4K"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"5.400"</span><span class="p">,</span> <span class="s2">"1099.00"</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span>
+</span><span id="L-67"><a href="#L-67"><span class="linenos"> 67</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"MONITOR-SAMSUNG-S24C450"</span><span class="p">,</span> <span class="s2">"Monitor Samsung S24C450 24</span><span class="se">\"</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"3.900"</span><span class="p">,</span> <span class="s2">"549.00"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+</span><span id="L-68"><a href="#L-68"><span class="linenos"> 68</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"NET-TPLINK-AX55"</span><span class="p">,</span> <span class="s2">"Router TP-Link Archer AX55"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.520"</span><span class="p">,</span> <span class="s2">"289.00"</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span>
+</span><span id="L-69"><a href="#L-69"><span class="linenos"> 69</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"NET-MIKROTIK-HAP-AX2"</span><span class="p">,</span> <span class="s2">"Router MikroTik hAP ax2"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.350"</span><span class="p">,</span> <span class="s2">"349.00"</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+</span><span id="L-70"><a href="#L-70"><span class="linenos"> 70</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"NET-UBIQUITI-USW-LITE-8"</span><span class="p">,</span> <span class="s2">"Switch Ubiquiti UniFi Switch Lite 8 PoE"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.540"</span><span class="p">,</span> <span class="s2">"459.00"</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span>
+</span><span id="L-71"><a href="#L-71"><span class="linenos"> 71</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"NET-CISCO-CBS110-24T"</span><span class="p">,</span> <span class="s2">"Switch Cisco CBS110-24T"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"2.550"</span><span class="p">,</span> <span class="s2">"699.00"</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
+</span><span id="L-72"><a href="#L-72"><span class="linenos"> 72</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"SSD-SAMSUNG-990PRO-1TB"</span><span class="p">,</span> <span class="s2">"Dysk SSD Samsung 990 PRO 1 TB"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.009"</span><span class="p">,</span> <span class="s2">"389.00"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+</span><span id="L-73"><a href="#L-73"><span class="linenos"> 73</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"SSD-KINGSTON-NV2-1TB"</span><span class="p">,</span> <span class="s2">"Dysk SSD Kingston NV2 1 TB"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.007"</span><span class="p">,</span> <span class="s2">"219.00"</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
+</span><span id="L-74"><a href="#L-74"><span class="linenos"> 74</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"SSD-CRUCIAL-MX500-1TB"</span><span class="p">,</span> <span class="s2">"Dysk SSD Crucial MX500 1 TB SATA"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.045"</span><span class="p">,</span> <span class="s2">"279.00"</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span>
+</span><span id="L-75"><a href="#L-75"><span class="linenos"> 75</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"PRINTER-BROTHER-HL-L2350DW"</span><span class="p">,</span> <span class="s2">"Drukarka laserowa Brother HL-L2350DW"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"7.200"</span><span class="p">,</span> <span class="s2">"499.00"</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
+</span><span id="L-76"><a href="#L-76"><span class="linenos"> 76</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"UPS-APC-BX700"</span><span class="p">,</span> <span class="s2">"Zasilacz UPS APC Back-UPS 700 VA"</span><span class="p">,</span> <span class="s2">"Elektronika"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"5.500"</span><span class="p">,</span> <span class="s2">"399.00"</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
+</span><span id="L-77"><a href="#L-77"><span class="linenos"> 77</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-UTP-KAT6"</span><span class="p">,</span> <span class="s2">"Kabel U/UTP kat. 6"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">,</span> <span class="s2">"0.040"</span><span class="p">,</span> <span class="s2">"1.45"</span><span class="p">,</span> <span class="mi">1000</span><span class="p">),</span>
+</span><span id="L-78"><a href="#L-78"><span class="linenos"> 78</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-FTP-KAT6A"</span><span class="p">,</span> <span class="s2">"Kabel F/FTP kat. 6A"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">,</span> <span class="s2">"0.065"</span><span class="p">,</span> <span class="s2">"3.20"</span><span class="p">,</span> <span class="mi">500</span><span class="p">),</span>
+</span><span id="L-79"><a href="#L-79"><span class="linenos"> 79</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-YDY-3X2-5"</span><span class="p">,</span> <span class="s2">"Przewód YDY 3x2,5 mm²"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">,</span> <span class="s2">"0.125"</span><span class="p">,</span> <span class="s2">"5.90"</span><span class="p">,</span> <span class="mi">800</span><span class="p">),</span>
+</span><span id="L-80"><a href="#L-80"><span class="linenos"> 80</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-RG6"</span><span class="p">,</span> <span class="s2">"Kabel koncentryczny RG-6"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">,</span> <span class="s2">"0.050"</span><span class="p">,</span> <span class="s2">"1.80"</span><span class="p">,</span> <span class="mi">500</span><span class="p">),</span>
+</span><span id="L-81"><a href="#L-81"><span class="linenos"> 81</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-FIBER-SM-4J"</span><span class="p">,</span> <span class="s2">"Kabel światłowodowy SM 4J"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"m"</span><span class="p">,</span> <span class="s2">"0.035"</span><span class="p">,</span> <span class="s2">"2.60"</span><span class="p">,</span> <span class="mi">600</span><span class="p">),</span>
+</span><span id="L-82"><a href="#L-82"><span class="linenos"> 82</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-PATCH-KAT6-1M"</span><span class="p">,</span> <span class="s2">"Patchcord U/UTP kat. 6 1 m"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.040"</span><span class="p">,</span> <span class="s2">"6.50"</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span>
+</span><span id="L-83"><a href="#L-83"><span class="linenos"> 83</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-PATCH-KAT6-3M"</span><span class="p">,</span> <span class="s2">"Patchcord U/UTP kat. 6 3 m"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.090"</span><span class="p">,</span> <span class="s2">"10.50"</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span>
+</span><span id="L-84"><a href="#L-84"><span class="linenos"> 84</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-HDMI21-2M"</span><span class="p">,</span> <span class="s2">"Kabel HDMI 2.1 2 m"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.140"</span><span class="p">,</span> <span class="s2">"34.00"</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span>
+</span><span id="L-85"><a href="#L-85"><span class="linenos"> 85</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-DP14-2M"</span><span class="p">,</span> <span class="s2">"Kabel DisplayPort 1.4 2 m"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.135"</span><span class="p">,</span> <span class="s2">"41.00"</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
+</span><span id="L-86"><a href="#L-86"><span class="linenos"> 86</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"KAB-USBC-1M"</span><span class="p">,</span> <span class="s2">"Kabel USB-C – USB-C 100 W 1 m"</span><span class="p">,</span> <span class="s2">"Kable"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.045"</span><span class="p">,</span> <span class="s2">"19.00"</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span>
+</span><span id="L-87"><a href="#L-87"><span class="linenos"> 87</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"ACC-LOGI-MX-MASTER-3S"</span><span class="p">,</span> <span class="s2">"Mysz Logitech MX Master 3S"</span><span class="p">,</span> <span class="s2">"Akcesoria"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.141"</span><span class="p">,</span> <span class="s2">"339.00"</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span>
+</span><span id="L-88"><a href="#L-88"><span class="linenos"> 88</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"ACC-LOGI-M185"</span><span class="p">,</span> <span class="s2">"Mysz bezprzewodowa Logitech M185"</span><span class="p">,</span> <span class="s2">"Akcesoria"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.075"</span><span class="p">,</span> <span class="s2">"49.00"</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span>
+</span><span id="L-89"><a href="#L-89"><span class="linenos"> 89</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"ACC-LOGI-MX-KEYS-S"</span><span class="p">,</span> <span class="s2">"Klawiatura Logitech MX Keys S"</span><span class="p">,</span> <span class="s2">"Akcesoria"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.810"</span><span class="p">,</span> <span class="s2">"449.00"</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+</span><span id="L-90"><a href="#L-90"><span class="linenos"> 90</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"ACC-DELL-KB216"</span><span class="p">,</span> <span class="s2">"Klawiatura Dell KB216"</span><span class="p">,</span> <span class="s2">"Akcesoria"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.500"</span><span class="p">,</span> <span class="s2">"59.00"</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
+</span><span id="L-91"><a href="#L-91"><span class="linenos"> 91</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"ACC-DELL-WD19S"</span><span class="p">,</span> <span class="s2">"Stacja dokująca Dell WD19S"</span><span class="p">,</span> <span class="s2">"Akcesoria"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"1.400"</span><span class="p">,</span> <span class="s2">"799.00"</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span>
+</span><span id="L-92"><a href="#L-92"><span class="linenos"> 92</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"ACC-JABRA-EVOLVE2-40"</span><span class="p">,</span> <span class="s2">"Słuchawki Jabra Evolve2 40"</span><span class="p">,</span> <span class="s2">"Akcesoria"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.140"</span><span class="p">,</span> <span class="s2">"389.00"</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span>
+</span><span id="L-93"><a href="#L-93"><span class="linenos"> 93</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"ACC-LOGI-C920"</span><span class="p">,</span> <span class="s2">"Kamera internetowa Logitech C920"</span><span class="p">,</span> <span class="s2">"Akcesoria"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.162"</span><span class="p">,</span> <span class="s2">"289.00"</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+</span><span id="L-94"><a href="#L-94"><span class="linenos"> 94</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"ACC-BAG-15-6"</span><span class="p">,</span> <span class="s2">"Torba na laptopa 15,6</span><span class="se">\"</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"Akcesoria"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.650"</span><span class="p">,</span> <span class="s2">"119.00"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+</span><span id="L-95"><a href="#L-95"><span class="linenos"> 95</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"MAT-CABLE-TIES-200"</span><span class="p">,</span> <span class="s2">"Opaski zaciskowe 200 mm (luzem)"</span><span class="p">,</span> <span class="s2">"Inne"</span><span class="p">,</span> <span class="s2">"kg"</span><span class="p">,</span> <span class="s2">"1.000"</span><span class="p">,</span> <span class="s2">"38.00"</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+</span><span id="L-96"><a href="#L-96"><span class="linenos"> 96</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"MAT-STRETCH-FILM"</span><span class="p">,</span> <span class="s2">"Folia stretch 23 µm"</span><span class="p">,</span> <span class="s2">"Inne"</span><span class="p">,</span> <span class="s2">"kg"</span><span class="p">,</span> <span class="s2">"1.000"</span><span class="p">,</span> <span class="s2">"9.50"</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span>
+</span><span id="L-97"><a href="#L-97"><span class="linenos"> 97</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"MAT-ARCTIC-MX4"</span><span class="p">,</span> <span class="s2">"Pasta termoprzewodząca Arctic MX-4 4 g"</span><span class="p">,</span> <span class="s2">"Inne"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.010"</span><span class="p">,</span> <span class="s2">"19.00"</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
+</span><span id="L-98"><a href="#L-98"><span class="linenos"> 98</span></a>    <span class="n">CatalogItem</span><span class="p">(</span><span class="s2">"MAT-AIR-DUSTER"</span><span class="p">,</span> <span class="s2">"Sprężone powietrze 400 ml"</span><span class="p">,</span> <span class="s2">"Inne"</span><span class="p">,</span> <span class="s2">"szt."</span><span class="p">,</span> <span class="s2">"0.290"</span><span class="p">,</span> <span class="s2">"14.00"</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span>
+</span><span id="L-99"><a href="#L-99"><span class="linenos"> 99</span></a><span class="p">]</span>
+</span><span id="L-100"><a href="#L-100"><span class="linenos">100</span></a><span class="sd">"""Katalog produktów. Każda pozycja staje się jednym wierszem tabeli ``products``."""</span>
 </span><span id="L-101"><a href="#L-101"><span class="linenos">101</span></a>
-</span><span id="L-102"><a href="#L-102"><span class="linenos">102</span></a>    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
-</span><span id="L-103"><a href="#L-103"><span class="linenos">103</span></a>    <span class="n">sku</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="L-104"><a href="#L-104"><span class="linenos">104</span></a>    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="L-105"><a href="#L-105"><span class="linenos">105</span></a>    <span class="n">category</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="L-106"><a href="#L-106"><span class="linenos">106</span></a>    <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="L-107"><a href="#L-107"><span class="linenos">107</span></a>    <span class="n">unit_weight_kg</span><span class="p">:</span> <span class="n">Decimal</span>
-</span><span id="L-108"><a href="#L-108"><span class="linenos">108</span></a>    <span class="n">min_stock</span><span class="p">:</span> <span class="nb">int</span>
-</span><span id="L-109"><a href="#L-109"><span class="linenos">109</span></a>    <span class="n">created_at</span><span class="p">:</span> <span class="n">datetime</span>
-</span><span id="L-110"><a href="#L-110"><span class="linenos">110</span></a>    <span class="n">updated_at</span><span class="p">:</span> <span class="n">datetime</span>
-</span><span id="L-111"><a href="#L-111"><span class="linenos">111</span></a>
+</span><span id="L-102"><a href="#L-102"><span class="linenos">102</span></a><span class="n">PURCHASE_PRICES</span> <span class="o">=</span> <span class="p">{</span><span class="n">item</span><span class="o">.</span><span class="n">sku</span><span class="p">:</span> <span class="n">Decimal</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">purchase_price</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">CATALOG</span><span class="p">}</span>
+</span><span id="L-103"><a href="#L-103"><span class="linenos">103</span></a><span class="sd">"""Ceny zakupu z ``CATALOG`` w postaci ``{sku: cena}``."""</span>
+</span><span id="L-104"><a href="#L-104"><span class="linenos">104</span></a>
+</span><span id="L-105"><a href="#L-105"><span class="linenos">105</span></a>
+</span><span id="L-106"><a href="#L-106"><span class="linenos">106</span></a><span class="nd">@dataclass</span>
+</span><span id="L-107"><a href="#L-107"><span class="linenos">107</span></a><span class="k">class</span><span class="w"> </span><span class="nc">Product</span><span class="p">:</span>
+</span><span id="L-108"><a href="#L-108"><span class="linenos">108</span></a><span class="w">    </span><span class="sd">"""Jeden wiersz tabeli ``products``."""</span>
+</span><span id="L-109"><a href="#L-109"><span class="linenos">109</span></a>
+</span><span id="L-110"><a href="#L-110"><span class="linenos">110</span></a>    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
+</span><span id="L-111"><a href="#L-111"><span class="linenos">111</span></a><span class="w">    </span><span class="sd">"""Identyfikator produktu."""</span>
 </span><span id="L-112"><a href="#L-112"><span class="linenos">112</span></a>
-</span><span id="L-113"><a href="#L-113"><span class="linenos">113</span></a><span class="k">def</span><span class="w"> </span><span class="nf">purchase_price</span><span class="p">(</span><span class="n">product</span><span class="p">:</span> <span class="n">Product</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Decimal</span><span class="p">:</span>
-</span><span id="L-114"><a href="#L-114"><span class="linenos">114</span></a><span class="w">    </span><span class="sd">"""Zwraca katalogową cenę zakupu produktu.</span>
+</span><span id="L-113"><a href="#L-113"><span class="linenos">113</span></a>    <span class="n">sku</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="L-114"><a href="#L-114"><span class="linenos">114</span></a><span class="w">    </span><span class="sd">"""Unikalny kod magazynowy."""</span>
 </span><span id="L-115"><a href="#L-115"><span class="linenos">115</span></a>
-</span><span id="L-116"><a href="#L-116"><span class="linenos">116</span></a><span class="sd">    Args:</span>
-</span><span id="L-117"><a href="#L-117"><span class="linenos">117</span></a><span class="sd">        product: Produkt, którego cenę chcemy poznać.</span>
+</span><span id="L-116"><a href="#L-116"><span class="linenos">116</span></a>    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="L-117"><a href="#L-117"><span class="linenos">117</span></a><span class="w">    </span><span class="sd">"""Nazwa produktu."""</span>
 </span><span id="L-118"><a href="#L-118"><span class="linenos">118</span></a>
-</span><span id="L-119"><a href="#L-119"><span class="linenos">119</span></a><span class="sd">    Returns:</span>
-</span><span id="L-120"><a href="#L-120"><span class="linenos">120</span></a><span class="sd">        Cena zakupu jednej jednostki w złotych.</span>
-</span><span id="L-121"><a href="#L-121"><span class="linenos">121</span></a><span class="sd">    """</span>
-</span><span id="L-122"><a href="#L-122"><span class="linenos">122</span></a>    <span class="k">return</span> <span class="n">PURCHASE_PRICES</span><span class="p">[</span><span class="n">product</span><span class="o">.</span><span class="n">sku</span><span class="p">]</span>
-</span><span id="L-123"><a href="#L-123"><span class="linenos">123</span></a>
+</span><span id="L-119"><a href="#L-119"><span class="linenos">119</span></a>    <span class="n">category</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="L-120"><a href="#L-120"><span class="linenos">120</span></a><span class="w">    </span><span class="sd">"""Kategoria towaru."""</span>
+</span><span id="L-121"><a href="#L-121"><span class="linenos">121</span></a>
+</span><span id="L-122"><a href="#L-122"><span class="linenos">122</span></a>    <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="L-123"><a href="#L-123"><span class="linenos">123</span></a><span class="w">    </span><span class="sd">"""Jednostka miary."""</span>
 </span><span id="L-124"><a href="#L-124"><span class="linenos">124</span></a>
-</span><span id="L-125"><a href="#L-125"><span class="linenos">125</span></a><span class="k">def</span><span class="w"> </span><span class="nf">generate_products_data</span><span class="p">(</span><span class="n">rng</span><span class="p">:</span> <span class="n">Random</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="n">date</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="n">date</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Product</span><span class="p">]:</span>
-</span><span id="L-126"><a href="#L-126"><span class="linenos">126</span></a><span class="w">    </span><span class="sd">"""Tworzy po jednym produkcie dla każdej pozycji katalogu.</span>
+</span><span id="L-125"><a href="#L-125"><span class="linenos">125</span></a>    <span class="n">unit_weight_kg</span><span class="p">:</span> <span class="n">Decimal</span>
+</span><span id="L-126"><a href="#L-126"><span class="linenos">126</span></a><span class="w">    </span><span class="sd">"""Waga jednej jednostki w kilogramach."""</span>
 </span><span id="L-127"><a href="#L-127"><span class="linenos">127</span></a>
-</span><span id="L-128"><a href="#L-128"><span class="linenos">128</span></a><span class="sd">    Większość produktów istnieje już przed początkiem okresu. Około 15% pojawia</span>
-</span><span id="L-129"><a href="#L-129"><span class="linenos">129</span></a><span class="sd">    się w jego trakcie, więc ich pierwsze ruchy magazynowe są późniejsze.</span>
+</span><span id="L-128"><a href="#L-128"><span class="linenos">128</span></a>    <span class="n">min_stock</span><span class="p">:</span> <span class="nb">int</span>
+</span><span id="L-129"><a href="#L-129"><span class="linenos">129</span></a><span class="w">    </span><span class="sd">"""Próg alarmowy niskiego stanu."""</span>
 </span><span id="L-130"><a href="#L-130"><span class="linenos">130</span></a>
-</span><span id="L-131"><a href="#L-131"><span class="linenos">131</span></a><span class="sd">    Args:</span>
-</span><span id="L-132"><a href="#L-132"><span class="linenos">132</span></a><span class="sd">        rng: Generator liczb losowych współdzielony przez wszystkie skrypty.</span>
-</span><span id="L-133"><a href="#L-133"><span class="linenos">133</span></a><span class="sd">        start: Pierwszy dzień symulowanych ruchów.</span>
-</span><span id="L-134"><a href="#L-134"><span class="linenos">134</span></a><span class="sd">        end: Ostatni dzień symulowanych ruchów.</span>
-</span><span id="L-135"><a href="#L-135"><span class="linenos">135</span></a>
-</span><span id="L-136"><a href="#L-136"><span class="linenos">136</span></a><span class="sd">    Returns:</span>
-</span><span id="L-137"><a href="#L-137"><span class="linenos">137</span></a><span class="sd">        Lista produktów z identyfikatorami od 1.</span>
-</span><span id="L-138"><a href="#L-138"><span class="linenos">138</span></a><span class="sd">    """</span>
-</span><span id="L-139"><a href="#L-139"><span class="linenos">139</span></a>    <span class="n">products</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="L-131"><a href="#L-131"><span class="linenos">131</span></a>    <span class="n">created_at</span><span class="p">:</span> <span class="n">datetime</span>
+</span><span id="L-132"><a href="#L-132"><span class="linenos">132</span></a><span class="w">    </span><span class="sd">"""Moment dodania produktu do bazy."""</span>
+</span><span id="L-133"><a href="#L-133"><span class="linenos">133</span></a>
+</span><span id="L-134"><a href="#L-134"><span class="linenos">134</span></a>    <span class="n">updated_at</span><span class="p">:</span> <span class="n">datetime</span>
+</span><span id="L-135"><a href="#L-135"><span class="linenos">135</span></a><span class="w">    </span><span class="sd">"""Moment ostatniej edycji karty produktu."""</span>
+</span><span id="L-136"><a href="#L-136"><span class="linenos">136</span></a>
+</span><span id="L-137"><a href="#L-137"><span class="linenos">137</span></a>
+</span><span id="L-138"><a href="#L-138"><span class="linenos">138</span></a><span class="k">def</span><span class="w"> </span><span class="nf">purchase_price</span><span class="p">(</span><span class="n">product</span><span class="p">:</span> <span class="n">Product</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Decimal</span><span class="p">:</span>
+</span><span id="L-139"><a href="#L-139"><span class="linenos">139</span></a><span class="w">    </span><span class="sd">"""Zwraca katalogową cenę zakupu produktu.</span>
 </span><span id="L-140"><a href="#L-140"><span class="linenos">140</span></a>
-</span><span id="L-141"><a href="#L-141"><span class="linenos">141</span></a>    <span class="k">for</span> <span class="n">product_id</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">CATALOG</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
-</span><span id="L-142"><a href="#L-142"><span class="linenos">142</span></a>        <span class="k">if</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">NEW_PRODUCT_SHARE</span><span class="p">:</span>
-</span><span id="L-143"><a href="#L-143"><span class="linenos">143</span></a>            <span class="n">created_at</span> <span class="o">=</span> <span class="n">_random_moment</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">start</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">14</span><span class="p">),</span> <span class="n">end</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">30</span><span class="p">))</span>
-</span><span id="L-144"><a href="#L-144"><span class="linenos">144</span></a>        <span class="k">else</span><span class="p">:</span>
-</span><span id="L-145"><a href="#L-145"><span class="linenos">145</span></a>            <span class="n">created_at</span> <span class="o">=</span> <span class="n">_random_moment</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">start</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">365</span><span class="p">),</span> <span class="n">start</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
-</span><span id="L-146"><a href="#L-146"><span class="linenos">146</span></a>
-</span><span id="L-147"><a href="#L-147"><span class="linenos">147</span></a>        <span class="n">updated_at</span> <span class="o">=</span> <span class="n">created_at</span>
-</span><span id="L-148"><a href="#L-148"><span class="linenos">148</span></a>        <span class="k">if</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">EDITED_PRODUCT_SHARE</span><span class="p">:</span>
-</span><span id="L-149"><a href="#L-149"><span class="linenos">149</span></a>            <span class="n">updated_at</span> <span class="o">=</span> <span class="n">_random_moment</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">created_at</span><span class="o">.</span><span class="n">date</span><span class="p">()</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">end</span><span class="p">)</span>
-</span><span id="L-150"><a href="#L-150"><span class="linenos">150</span></a>
-</span><span id="L-151"><a href="#L-151"><span class="linenos">151</span></a>        <span class="n">products</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Product</span><span class="p">(</span>
-</span><span id="L-152"><a href="#L-152"><span class="linenos">152</span></a>            <span class="nb">id</span><span class="o">=</span><span class="n">product_id</span><span class="p">,</span>
-</span><span id="L-153"><a href="#L-153"><span class="linenos">153</span></a>            <span class="n">sku</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">sku</span><span class="p">,</span>
-</span><span id="L-154"><a href="#L-154"><span class="linenos">154</span></a>            <span class="n">name</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-</span><span id="L-155"><a href="#L-155"><span class="linenos">155</span></a>            <span class="n">category</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">category</span><span class="p">,</span>
-</span><span id="L-156"><a href="#L-156"><span class="linenos">156</span></a>            <span class="n">unit</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">unit</span><span class="p">,</span>
-</span><span id="L-157"><a href="#L-157"><span class="linenos">157</span></a>            <span class="n">unit_weight_kg</span><span class="o">=</span><span class="n">Decimal</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">unit_weight_kg</span><span class="p">),</span>
-</span><span id="L-158"><a href="#L-158"><span class="linenos">158</span></a>            <span class="n">min_stock</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">min_stock</span><span class="p">,</span>
-</span><span id="L-159"><a href="#L-159"><span class="linenos">159</span></a>            <span class="n">created_at</span><span class="o">=</span><span class="n">created_at</span><span class="p">,</span>
-</span><span id="L-160"><a href="#L-160"><span class="linenos">160</span></a>            <span class="n">updated_at</span><span class="o">=</span><span class="n">updated_at</span><span class="p">,</span>
-</span><span id="L-161"><a href="#L-161"><span class="linenos">161</span></a>        <span class="p">))</span>
-</span><span id="L-162"><a href="#L-162"><span class="linenos">162</span></a>
-</span><span id="L-163"><a href="#L-163"><span class="linenos">163</span></a>    <span class="k">return</span> <span class="n">products</span>
-</span><span id="L-164"><a href="#L-164"><span class="linenos">164</span></a>
-</span><span id="L-165"><a href="#L-165"><span class="linenos">165</span></a>
-</span><span id="L-166"><a href="#L-166"><span class="linenos">166</span></a><span class="k">def</span><span class="w"> </span><span class="nf">_random_moment</span><span class="p">(</span><span class="n">rng</span><span class="p">:</span> <span class="n">Random</span><span class="p">,</span> <span class="n">first_day</span><span class="p">:</span> <span class="n">date</span><span class="p">,</span> <span class="n">last_day</span><span class="p">:</span> <span class="n">date</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">datetime</span><span class="p">:</span>
-</span><span id="L-167"><a href="#L-167"><span class="linenos">167</span></a><span class="w">    </span><span class="sd">"""Losuje moment w godzinach pracy biura między podanymi dniami."""</span>
-</span><span id="L-168"><a href="#L-168"><span class="linenos">168</span></a>    <span class="n">day</span> <span class="o">=</span> <span class="n">first_day</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">rng</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="n">last_day</span> <span class="o">-</span> <span class="n">first_day</span><span class="p">)</span><span class="o">.</span><span class="n">days</span><span class="p">))</span>
-</span><span id="L-169"><a href="#L-169"><span class="linenos">169</span></a>    <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">combine</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="n">time</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span> <span class="n">rng</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">59</span><span class="p">)))</span>
+</span><span id="L-141"><a href="#L-141"><span class="linenos">141</span></a><span class="sd">    Args:</span>
+</span><span id="L-142"><a href="#L-142"><span class="linenos">142</span></a><span class="sd">        product: Produkt, którego cenę chcemy poznać.</span>
+</span><span id="L-143"><a href="#L-143"><span class="linenos">143</span></a>
+</span><span id="L-144"><a href="#L-144"><span class="linenos">144</span></a><span class="sd">    Returns:</span>
+</span><span id="L-145"><a href="#L-145"><span class="linenos">145</span></a><span class="sd">        Cena zakupu jednej jednostki w złotych.</span>
+</span><span id="L-146"><a href="#L-146"><span class="linenos">146</span></a><span class="sd">    """</span>
+</span><span id="L-147"><a href="#L-147"><span class="linenos">147</span></a>    <span class="k">return</span> <span class="n">PURCHASE_PRICES</span><span class="p">[</span><span class="n">product</span><span class="o">.</span><span class="n">sku</span><span class="p">]</span>
+</span><span id="L-148"><a href="#L-148"><span class="linenos">148</span></a>
+</span><span id="L-149"><a href="#L-149"><span class="linenos">149</span></a>
+</span><span id="L-150"><a href="#L-150"><span class="linenos">150</span></a><span class="k">def</span><span class="w"> </span><span class="nf">generate_products_data</span><span class="p">(</span><span class="n">rng</span><span class="p">:</span> <span class="n">Random</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="n">date</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="n">date</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Product</span><span class="p">]:</span>
+</span><span id="L-151"><a href="#L-151"><span class="linenos">151</span></a><span class="w">    </span><span class="sd">"""Tworzy po jednym produkcie dla każdej pozycji katalogu ``CATALOG``.</span>
+</span><span id="L-152"><a href="#L-152"><span class="linenos">152</span></a>
+</span><span id="L-153"><a href="#L-153"><span class="linenos">153</span></a><span class="sd">    Większość produktów powstała przed początkiem okresu, najwyżej</span>
+</span><span id="L-154"><a href="#L-154"><span class="linenos">154</span></a><span class="sd">    ``EXISTING_PRODUCT_MAX_AGE_DAYS`` dni wcześniej. Część określona przez</span>
+</span><span id="L-155"><a href="#L-155"><span class="linenos">155</span></a><span class="sd">    ``NEW_PRODUCT_SHARE`` pojawia się w trakcie okresu, w granicach wyznaczonych</span>
+</span><span id="L-156"><a href="#L-156"><span class="linenos">156</span></a><span class="sd">    przez ``NEW_PRODUCT_DELAY_DAYS`` i ``NEW_PRODUCT_MIN_LIFETIME_DAYS``.</span>
+</span><span id="L-157"><a href="#L-157"><span class="linenos">157</span></a><span class="sd">    Karty części produktów, określonej przez ``EDITED_PRODUCT_SHARE``, były później edytowane.</span>
+</span><span id="L-158"><a href="#L-158"><span class="linenos">158</span></a>
+</span><span id="L-159"><a href="#L-159"><span class="linenos">159</span></a><span class="sd">    Args:</span>
+</span><span id="L-160"><a href="#L-160"><span class="linenos">160</span></a><span class="sd">        rng: Generator liczb losowych współdzielony przez wszystkie skrypty.</span>
+</span><span id="L-161"><a href="#L-161"><span class="linenos">161</span></a><span class="sd">        start: Pierwszy dzień symulowanych ruchów.</span>
+</span><span id="L-162"><a href="#L-162"><span class="linenos">162</span></a><span class="sd">        end: Ostatni dzień symulowanych ruchów; co najmniej ``MIN_PERIOD_DAYS`` po ``start``.</span>
+</span><span id="L-163"><a href="#L-163"><span class="linenos">163</span></a>
+</span><span id="L-164"><a href="#L-164"><span class="linenos">164</span></a><span class="sd">    Returns:</span>
+</span><span id="L-165"><a href="#L-165"><span class="linenos">165</span></a><span class="sd">        Lista produktów z identyfikatorami od 1.</span>
+</span><span id="L-166"><a href="#L-166"><span class="linenos">166</span></a><span class="sd">    """</span>
+</span><span id="L-167"><a href="#L-167"><span class="linenos">167</span></a>    <span class="n">products</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="L-168"><a href="#L-168"><span class="linenos">168</span></a>    <span class="n">new_products_from</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">NEW_PRODUCT_DELAY_DAYS</span><span class="p">)</span>
+</span><span id="L-169"><a href="#L-169"><span class="linenos">169</span></a>    <span class="n">new_products_to</span> <span class="o">=</span> <span class="n">end</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">NEW_PRODUCT_MIN_LIFETIME_DAYS</span><span class="p">)</span>
+</span><span id="L-170"><a href="#L-170"><span class="linenos">170</span></a>    <span class="n">existing_products_from</span> <span class="o">=</span> <span class="n">start</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">EXISTING_PRODUCT_MAX_AGE_DAYS</span><span class="p">)</span>
+</span><span id="L-171"><a href="#L-171"><span class="linenos">171</span></a>
+</span><span id="L-172"><a href="#L-172"><span class="linenos">172</span></a>    <span class="k">for</span> <span class="n">product_id</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">CATALOG</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+</span><span id="L-173"><a href="#L-173"><span class="linenos">173</span></a>        <span class="k">if</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">NEW_PRODUCT_SHARE</span><span class="p">:</span>
+</span><span id="L-174"><a href="#L-174"><span class="linenos">174</span></a>            <span class="n">created_at</span> <span class="o">=</span> <span class="n">_random_moment</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">new_products_from</span><span class="p">,</span> <span class="n">new_products_to</span><span class="p">)</span>
+</span><span id="L-175"><a href="#L-175"><span class="linenos">175</span></a>        <span class="k">else</span><span class="p">:</span>
+</span><span id="L-176"><a href="#L-176"><span class="linenos">176</span></a>            <span class="n">created_at</span> <span class="o">=</span> <span class="n">_random_moment</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">existing_products_from</span><span class="p">,</span> <span class="n">start</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+</span><span id="L-177"><a href="#L-177"><span class="linenos">177</span></a>
+</span><span id="L-178"><a href="#L-178"><span class="linenos">178</span></a>        <span class="n">updated_at</span> <span class="o">=</span> <span class="n">created_at</span>
+</span><span id="L-179"><a href="#L-179"><span class="linenos">179</span></a>        <span class="k">if</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">EDITED_PRODUCT_SHARE</span><span class="p">:</span>
+</span><span id="L-180"><a href="#L-180"><span class="linenos">180</span></a>            <span class="n">updated_at</span> <span class="o">=</span> <span class="n">_random_moment</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">created_at</span><span class="o">.</span><span class="n">date</span><span class="p">()</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">end</span><span class="p">)</span>
+</span><span id="L-181"><a href="#L-181"><span class="linenos">181</span></a>
+</span><span id="L-182"><a href="#L-182"><span class="linenos">182</span></a>        <span class="n">products</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Product</span><span class="p">(</span>
+</span><span id="L-183"><a href="#L-183"><span class="linenos">183</span></a>            <span class="nb">id</span><span class="o">=</span><span class="n">product_id</span><span class="p">,</span>
+</span><span id="L-184"><a href="#L-184"><span class="linenos">184</span></a>            <span class="n">sku</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">sku</span><span class="p">,</span>
+</span><span id="L-185"><a href="#L-185"><span class="linenos">185</span></a>            <span class="n">name</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+</span><span id="L-186"><a href="#L-186"><span class="linenos">186</span></a>            <span class="n">category</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">category</span><span class="p">,</span>
+</span><span id="L-187"><a href="#L-187"><span class="linenos">187</span></a>            <span class="n">unit</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">unit</span><span class="p">,</span>
+</span><span id="L-188"><a href="#L-188"><span class="linenos">188</span></a>            <span class="n">unit_weight_kg</span><span class="o">=</span><span class="n">Decimal</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">unit_weight_kg</span><span class="p">),</span>
+</span><span id="L-189"><a href="#L-189"><span class="linenos">189</span></a>            <span class="n">min_stock</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">min_stock</span><span class="p">,</span>
+</span><span id="L-190"><a href="#L-190"><span class="linenos">190</span></a>            <span class="n">created_at</span><span class="o">=</span><span class="n">created_at</span><span class="p">,</span>
+</span><span id="L-191"><a href="#L-191"><span class="linenos">191</span></a>            <span class="n">updated_at</span><span class="o">=</span><span class="n">updated_at</span><span class="p">,</span>
+</span><span id="L-192"><a href="#L-192"><span class="linenos">192</span></a>        <span class="p">))</span>
+</span><span id="L-193"><a href="#L-193"><span class="linenos">193</span></a>
+</span><span id="L-194"><a href="#L-194"><span class="linenos">194</span></a>    <span class="k">return</span> <span class="n">products</span>
+</span><span id="L-195"><a href="#L-195"><span class="linenos">195</span></a>
+</span><span id="L-196"><a href="#L-196"><span class="linenos">196</span></a>
+</span><span id="L-197"><a href="#L-197"><span class="linenos">197</span></a><span class="k">def</span><span class="w"> </span><span class="nf">_random_moment</span><span class="p">(</span><span class="n">rng</span><span class="p">:</span> <span class="n">Random</span><span class="p">,</span> <span class="n">first_day</span><span class="p">:</span> <span class="n">date</span><span class="p">,</span> <span class="n">last_day</span><span class="p">:</span> <span class="n">date</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">datetime</span><span class="p">:</span>
+</span><span id="L-198"><a href="#L-198"><span class="linenos">198</span></a><span class="w">    </span><span class="sd">"""Losuje moment w godzinach pracy biura między podanymi dniami."""</span>
+</span><span id="L-199"><a href="#L-199"><span class="linenos">199</span></a>    <span class="n">day</span> <span class="o">=</span> <span class="n">first_day</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">rng</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="n">last_day</span> <span class="o">-</span> <span class="n">first_day</span><span class="p">)</span><span class="o">.</span><span class="n">days</span><span class="p">))</span>
+</span><span id="L-200"><a href="#L-200"><span class="linenos">200</span></a>    <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">combine</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="n">time</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span> <span class="n">rng</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">59</span><span class="p">)))</span>
 </span></pre></div>
 
 
             </section>
+                <section id="EXISTING_PRODUCT_MAX_AGE_DAYS">
+                    <div class="attr variable">
+            <span class="name">EXISTING_PRODUCT_MAX_AGE_DAYS</span>        =
+<span class="default_value">365</span>
+
+        
+    </div>
+    <a class="headerlink" href="#EXISTING_PRODUCT_MAX_AGE_DAYS"></a>
+    
+            <div class="docstring"><p>Produkty istniejące przed początkiem okresu powstały najwyżej tyle dni wcześniej.</p>
+</div>
+
+
+                </section>
                 <section id="NEW_PRODUCT_SHARE">
                     <div class="attr variable">
             <span class="name">NEW_PRODUCT_SHARE</span>        =
@@ -325,7 +382,51 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#NEW_PRODUCT_SHARE"></a>
     
+            <div class="docstring"><p>Udział produktów, które pojawiają się dopiero w trakcie okresu.</p>
+</div>
+
+
+                </section>
+                <section id="NEW_PRODUCT_DELAY_DAYS">
+                    <div class="attr variable">
+            <span class="name">NEW_PRODUCT_DELAY_DAYS</span>        =
+<span class="default_value">14</span>
+
+        
+    </div>
+    <a class="headerlink" href="#NEW_PRODUCT_DELAY_DAYS"></a>
     
+            <div class="docstring"><p>Nowy produkt pojawia się najwcześniej tyle dni po początku okresu.</p>
+</div>
+
+
+                </section>
+                <section id="NEW_PRODUCT_MIN_LIFETIME_DAYS">
+                    <div class="attr variable">
+            <span class="name">NEW_PRODUCT_MIN_LIFETIME_DAYS</span>        =
+<span class="default_value">30</span>
+
+        
+    </div>
+    <a class="headerlink" href="#NEW_PRODUCT_MIN_LIFETIME_DAYS"></a>
+    
+            <div class="docstring"><p>Nowy produkt pojawia się najpóźniej tyle dni przed końcem okresu, żeby zdążył mieć ruchy.</p>
+</div>
+
+
+                </section>
+                <section id="MIN_PERIOD_DAYS">
+                    <div class="attr variable">
+            <span class="name">MIN_PERIOD_DAYS</span>        =
+<span class="default_value">44</span>
+
+        
+    </div>
+    <a class="headerlink" href="#MIN_PERIOD_DAYS"></a>
+    
+            <div class="docstring"><p>Najkrótszy okres, w którym zmieszczą się daty utworzenia nowych produktów.</p>
+</div>
+
 
                 </section>
                 <section id="EDITED_PRODUCT_SHARE">
@@ -337,7 +438,9 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#EDITED_PRODUCT_SHARE"></a>
     
-    
+            <div class="docstring"><p>Udział produktów, których karta była edytowana po utworzeniu.</p>
+</div>
+
 
                 </section>
                 <section id="CatalogItem">
@@ -351,42 +454,33 @@ i ostatniej edycji karty produktu.</p>
 
     </div>
     <a class="headerlink" href="#CatalogItem"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="CatalogItem-19"><a href="#CatalogItem-19"><span class="linenos">19</span></a><span class="k">class</span><span class="w"> </span><span class="nc">CatalogItem</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
-</span><span id="CatalogItem-20"><a href="#CatalogItem-20"><span class="linenos">20</span></a><span class="w">    </span><span class="sd">"""Pozycja katalogu, z której powstaje jeden produkt.</span>
-</span><span id="CatalogItem-21"><a href="#CatalogItem-21"><span class="linenos">21</span></a>
-</span><span id="CatalogItem-22"><a href="#CatalogItem-22"><span class="linenos">22</span></a><span class="sd">    Attributes:</span>
-</span><span id="CatalogItem-23"><a href="#CatalogItem-23"><span class="linenos">23</span></a><span class="sd">        sku: Unikalny kod magazynowy.</span>
-</span><span id="CatalogItem-24"><a href="#CatalogItem-24"><span class="linenos">24</span></a><span class="sd">        name: Nazwa produktu.</span>
-</span><span id="CatalogItem-25"><a href="#CatalogItem-25"><span class="linenos">25</span></a><span class="sd">        category: Kategoria: Elektronika, Kable, Akcesoria albo Inne.</span>
-</span><span id="CatalogItem-26"><a href="#CatalogItem-26"><span class="linenos">26</span></a><span class="sd">        unit: Jednostka miary: ``szt.``, ``m`` albo ``kg``.</span>
-</span><span id="CatalogItem-27"><a href="#CatalogItem-27"><span class="linenos">27</span></a><span class="sd">        unit_weight_kg: Waga jednej jednostki w kilogramach.</span>
-</span><span id="CatalogItem-28"><a href="#CatalogItem-28"><span class="linenos">28</span></a><span class="sd">        purchase_price: Cena zakupu jednej jednostki w złotych.</span>
-</span><span id="CatalogItem-29"><a href="#CatalogItem-29"><span class="linenos">29</span></a><span class="sd">        min_stock: Próg alarmowy niskiego stanu.</span>
-</span><span id="CatalogItem-30"><a href="#CatalogItem-30"><span class="linenos">30</span></a><span class="sd">    """</span>
-</span><span id="CatalogItem-31"><a href="#CatalogItem-31"><span class="linenos">31</span></a>
-</span><span id="CatalogItem-32"><a href="#CatalogItem-32"><span class="linenos">32</span></a>    <span class="n">sku</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="CatalogItem-33"><a href="#CatalogItem-33"><span class="linenos">33</span></a>    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="CatalogItem-34"><a href="#CatalogItem-34"><span class="linenos">34</span></a>    <span class="n">category</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="CatalogItem-35"><a href="#CatalogItem-35"><span class="linenos">35</span></a>    <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="CatalogItem-36"><a href="#CatalogItem-36"><span class="linenos">36</span></a>    <span class="n">unit_weight_kg</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="CatalogItem-37"><a href="#CatalogItem-37"><span class="linenos">37</span></a>    <span class="n">purchase_price</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="CatalogItem-38"><a href="#CatalogItem-38"><span class="linenos">38</span></a>    <span class="n">min_stock</span><span class="p">:</span> <span class="nb">int</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="CatalogItem-34"><a href="#CatalogItem-34"><span class="linenos">34</span></a><span class="k">class</span><span class="w"> </span><span class="nc">CatalogItem</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+</span><span id="CatalogItem-35"><a href="#CatalogItem-35"><span class="linenos">35</span></a><span class="w">    </span><span class="sd">"""Pozycja katalogu, z której powstaje jeden produkt."""</span>
+</span><span id="CatalogItem-36"><a href="#CatalogItem-36"><span class="linenos">36</span></a>
+</span><span id="CatalogItem-37"><a href="#CatalogItem-37"><span class="linenos">37</span></a>    <span class="n">sku</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="CatalogItem-38"><a href="#CatalogItem-38"><span class="linenos">38</span></a><span class="w">    </span><span class="sd">"""Unikalny kod magazynowy."""</span>
+</span><span id="CatalogItem-39"><a href="#CatalogItem-39"><span class="linenos">39</span></a>
+</span><span id="CatalogItem-40"><a href="#CatalogItem-40"><span class="linenos">40</span></a>    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="CatalogItem-41"><a href="#CatalogItem-41"><span class="linenos">41</span></a><span class="w">    </span><span class="sd">"""Nazwa produktu."""</span>
+</span><span id="CatalogItem-42"><a href="#CatalogItem-42"><span class="linenos">42</span></a>
+</span><span id="CatalogItem-43"><a href="#CatalogItem-43"><span class="linenos">43</span></a>    <span class="n">category</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="CatalogItem-44"><a href="#CatalogItem-44"><span class="linenos">44</span></a><span class="w">    </span><span class="sd">"""Kategoria: Elektronika, Kable, Akcesoria albo Inne."""</span>
+</span><span id="CatalogItem-45"><a href="#CatalogItem-45"><span class="linenos">45</span></a>
+</span><span id="CatalogItem-46"><a href="#CatalogItem-46"><span class="linenos">46</span></a>    <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="CatalogItem-47"><a href="#CatalogItem-47"><span class="linenos">47</span></a><span class="w">    </span><span class="sd">"""Jednostka miary: ``szt.``, ``m`` albo ``kg``."""</span>
+</span><span id="CatalogItem-48"><a href="#CatalogItem-48"><span class="linenos">48</span></a>
+</span><span id="CatalogItem-49"><a href="#CatalogItem-49"><span class="linenos">49</span></a>    <span class="n">unit_weight_kg</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="CatalogItem-50"><a href="#CatalogItem-50"><span class="linenos">50</span></a><span class="w">    </span><span class="sd">"""Waga jednej jednostki w kilogramach."""</span>
+</span><span id="CatalogItem-51"><a href="#CatalogItem-51"><span class="linenos">51</span></a>
+</span><span id="CatalogItem-52"><a href="#CatalogItem-52"><span class="linenos">52</span></a>    <span class="n">purchase_price</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="CatalogItem-53"><a href="#CatalogItem-53"><span class="linenos">53</span></a><span class="w">    </span><span class="sd">"""Cena zakupu jednej jednostki w złotych."""</span>
+</span><span id="CatalogItem-54"><a href="#CatalogItem-54"><span class="linenos">54</span></a>
+</span><span id="CatalogItem-55"><a href="#CatalogItem-55"><span class="linenos">55</span></a>    <span class="n">min_stock</span><span class="p">:</span> <span class="nb">int</span>
+</span><span id="CatalogItem-56"><a href="#CatalogItem-56"><span class="linenos">56</span></a><span class="w">    </span><span class="sd">"""Próg alarmowy niskiego stanu."""</span>
 </span></pre></div>
 
 
             <div class="docstring"><p>Pozycja katalogu, z której powstaje jeden produkt.</p>
-
-<h6 id="attributes">Attributes:</h6>
-
-<ul>
-<li><strong>sku:</strong>  Unikalny kod magazynowy.</li>
-<li><strong>name:</strong>  Nazwa produktu.</li>
-<li><strong>category:</strong>  Kategoria: Elektronika, Kable, Akcesoria albo Inne.</li>
-<li><strong>unit:</strong>  Jednostka miary: <code>szt.</code>, <code>m</code> albo <code>kg</code>.</li>
-<li><strong>unit_weight_kg:</strong>  Waga jednej jednostki w kilogramach.</li>
-<li><strong>purchase_price:</strong>  Cena zakupu jednej jednostki w złotych.</li>
-<li><strong>min_stock:</strong>  Próg alarmowy niskiego stanu.</li>
-</ul>
 </div>
 
 
@@ -412,7 +506,7 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#CatalogItem.sku"></a>
     
-            <div class="docstring"><p>Alias for field number 0</p>
+            <div class="docstring"><p>Unikalny kod magazynowy.</p>
 </div>
 
 
@@ -425,7 +519,7 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#CatalogItem.name"></a>
     
-            <div class="docstring"><p>Alias for field number 1</p>
+            <div class="docstring"><p>Nazwa produktu.</p>
 </div>
 
 
@@ -438,7 +532,7 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#CatalogItem.category"></a>
     
-            <div class="docstring"><p>Alias for field number 2</p>
+            <div class="docstring"><p>Kategoria: Elektronika, Kable, Akcesoria albo Inne.</p>
 </div>
 
 
@@ -451,7 +545,7 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#CatalogItem.unit"></a>
     
-            <div class="docstring"><p>Alias for field number 3</p>
+            <div class="docstring"><p>Jednostka miary: <code>szt.</code>, <code>m</code> albo <code>kg</code>.</p>
 </div>
 
 
@@ -464,7 +558,7 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#CatalogItem.unit_weight_kg"></a>
     
-            <div class="docstring"><p>Alias for field number 4</p>
+            <div class="docstring"><p>Waga jednej jednostki w kilogramach.</p>
 </div>
 
 
@@ -477,7 +571,7 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#CatalogItem.purchase_price"></a>
     
-            <div class="docstring"><p>Alias for field number 5</p>
+            <div class="docstring"><p>Cena zakupu jednej jednostki w złotych.</p>
 </div>
 
 
@@ -490,7 +584,7 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#CatalogItem.min_stock"></a>
     
-            <div class="docstring"><p>Alias for field number 6</p>
+            <div class="docstring"><p>Próg alarmowy niskiego stanu.</p>
 </div>
 
 
@@ -506,7 +600,9 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#CATALOG"></a>
     
-    
+            <div class="docstring"><p>Katalog produktów. Każda pozycja staje się jednym wierszem tabeli <code>products</code>.</p>
+</div>
+
 
                 </section>
                 <section id="PURCHASE_PRICES">
@@ -519,7 +615,9 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#PURCHASE_PRICES"></a>
     
-    
+            <div class="docstring"><p>Ceny zakupu z <code><a href="#CATALOG">CATALOG</a></code> w postaci <code>{sku: cena}</code>.</p>
+</div>
+
 
                 </section>
                 <section id="Product">
@@ -534,49 +632,40 @@ i ostatniej edycji karty produktu.</p>
 
     </div>
     <a class="headerlink" href="#Product"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="Product-87"><a href="#Product-87"><span class="linenos"> 87</span></a><span class="nd">@dataclass</span>
-</span><span id="Product-88"><a href="#Product-88"><span class="linenos"> 88</span></a><span class="k">class</span><span class="w"> </span><span class="nc">Product</span><span class="p">:</span>
-</span><span id="Product-89"><a href="#Product-89"><span class="linenos"> 89</span></a><span class="w">    </span><span class="sd">"""Jeden wiersz tabeli ``products``.</span>
-</span><span id="Product-90"><a href="#Product-90"><span class="linenos"> 90</span></a>
-</span><span id="Product-91"><a href="#Product-91"><span class="linenos"> 91</span></a><span class="sd">    Attributes:</span>
-</span><span id="Product-92"><a href="#Product-92"><span class="linenos"> 92</span></a><span class="sd">        id: Identyfikator produktu.</span>
-</span><span id="Product-93"><a href="#Product-93"><span class="linenos"> 93</span></a><span class="sd">        sku: Unikalny kod magazynowy.</span>
-</span><span id="Product-94"><a href="#Product-94"><span class="linenos"> 94</span></a><span class="sd">        name: Nazwa produktu.</span>
-</span><span id="Product-95"><a href="#Product-95"><span class="linenos"> 95</span></a><span class="sd">        category: Kategoria towaru.</span>
-</span><span id="Product-96"><a href="#Product-96"><span class="linenos"> 96</span></a><span class="sd">        unit: Jednostka miary.</span>
-</span><span id="Product-97"><a href="#Product-97"><span class="linenos"> 97</span></a><span class="sd">        unit_weight_kg: Waga jednej jednostki w kilogramach.</span>
-</span><span id="Product-98"><a href="#Product-98"><span class="linenos"> 98</span></a><span class="sd">        min_stock: Próg alarmowy niskiego stanu.</span>
-</span><span id="Product-99"><a href="#Product-99"><span class="linenos"> 99</span></a><span class="sd">        created_at: Moment dodania produktu do bazy.</span>
-</span><span id="Product-100"><a href="#Product-100"><span class="linenos">100</span></a><span class="sd">        updated_at: Moment ostatniej edycji karty produktu.</span>
-</span><span id="Product-101"><a href="#Product-101"><span class="linenos">101</span></a><span class="sd">    """</span>
-</span><span id="Product-102"><a href="#Product-102"><span class="linenos">102</span></a>
-</span><span id="Product-103"><a href="#Product-103"><span class="linenos">103</span></a>    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
-</span><span id="Product-104"><a href="#Product-104"><span class="linenos">104</span></a>    <span class="n">sku</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="Product-105"><a href="#Product-105"><span class="linenos">105</span></a>    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="Product-106"><a href="#Product-106"><span class="linenos">106</span></a>    <span class="n">category</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="Product-107"><a href="#Product-107"><span class="linenos">107</span></a>    <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="Product-108"><a href="#Product-108"><span class="linenos">108</span></a>    <span class="n">unit_weight_kg</span><span class="p">:</span> <span class="n">Decimal</span>
-</span><span id="Product-109"><a href="#Product-109"><span class="linenos">109</span></a>    <span class="n">min_stock</span><span class="p">:</span> <span class="nb">int</span>
-</span><span id="Product-110"><a href="#Product-110"><span class="linenos">110</span></a>    <span class="n">created_at</span><span class="p">:</span> <span class="n">datetime</span>
-</span><span id="Product-111"><a href="#Product-111"><span class="linenos">111</span></a>    <span class="n">updated_at</span><span class="p">:</span> <span class="n">datetime</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="Product-107"><a href="#Product-107"><span class="linenos">107</span></a><span class="nd">@dataclass</span>
+</span><span id="Product-108"><a href="#Product-108"><span class="linenos">108</span></a><span class="k">class</span><span class="w"> </span><span class="nc">Product</span><span class="p">:</span>
+</span><span id="Product-109"><a href="#Product-109"><span class="linenos">109</span></a><span class="w">    </span><span class="sd">"""Jeden wiersz tabeli ``products``."""</span>
+</span><span id="Product-110"><a href="#Product-110"><span class="linenos">110</span></a>
+</span><span id="Product-111"><a href="#Product-111"><span class="linenos">111</span></a>    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
+</span><span id="Product-112"><a href="#Product-112"><span class="linenos">112</span></a><span class="w">    </span><span class="sd">"""Identyfikator produktu."""</span>
+</span><span id="Product-113"><a href="#Product-113"><span class="linenos">113</span></a>
+</span><span id="Product-114"><a href="#Product-114"><span class="linenos">114</span></a>    <span class="n">sku</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="Product-115"><a href="#Product-115"><span class="linenos">115</span></a><span class="w">    </span><span class="sd">"""Unikalny kod magazynowy."""</span>
+</span><span id="Product-116"><a href="#Product-116"><span class="linenos">116</span></a>
+</span><span id="Product-117"><a href="#Product-117"><span class="linenos">117</span></a>    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="Product-118"><a href="#Product-118"><span class="linenos">118</span></a><span class="w">    </span><span class="sd">"""Nazwa produktu."""</span>
+</span><span id="Product-119"><a href="#Product-119"><span class="linenos">119</span></a>
+</span><span id="Product-120"><a href="#Product-120"><span class="linenos">120</span></a>    <span class="n">category</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="Product-121"><a href="#Product-121"><span class="linenos">121</span></a><span class="w">    </span><span class="sd">"""Kategoria towaru."""</span>
+</span><span id="Product-122"><a href="#Product-122"><span class="linenos">122</span></a>
+</span><span id="Product-123"><a href="#Product-123"><span class="linenos">123</span></a>    <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="Product-124"><a href="#Product-124"><span class="linenos">124</span></a><span class="w">    </span><span class="sd">"""Jednostka miary."""</span>
+</span><span id="Product-125"><a href="#Product-125"><span class="linenos">125</span></a>
+</span><span id="Product-126"><a href="#Product-126"><span class="linenos">126</span></a>    <span class="n">unit_weight_kg</span><span class="p">:</span> <span class="n">Decimal</span>
+</span><span id="Product-127"><a href="#Product-127"><span class="linenos">127</span></a><span class="w">    </span><span class="sd">"""Waga jednej jednostki w kilogramach."""</span>
+</span><span id="Product-128"><a href="#Product-128"><span class="linenos">128</span></a>
+</span><span id="Product-129"><a href="#Product-129"><span class="linenos">129</span></a>    <span class="n">min_stock</span><span class="p">:</span> <span class="nb">int</span>
+</span><span id="Product-130"><a href="#Product-130"><span class="linenos">130</span></a><span class="w">    </span><span class="sd">"""Próg alarmowy niskiego stanu."""</span>
+</span><span id="Product-131"><a href="#Product-131"><span class="linenos">131</span></a>
+</span><span id="Product-132"><a href="#Product-132"><span class="linenos">132</span></a>    <span class="n">created_at</span><span class="p">:</span> <span class="n">datetime</span>
+</span><span id="Product-133"><a href="#Product-133"><span class="linenos">133</span></a><span class="w">    </span><span class="sd">"""Moment dodania produktu do bazy."""</span>
+</span><span id="Product-134"><a href="#Product-134"><span class="linenos">134</span></a>
+</span><span id="Product-135"><a href="#Product-135"><span class="linenos">135</span></a>    <span class="n">updated_at</span><span class="p">:</span> <span class="n">datetime</span>
+</span><span id="Product-136"><a href="#Product-136"><span class="linenos">136</span></a><span class="w">    </span><span class="sd">"""Moment ostatniej edycji karty produktu."""</span>
 </span></pre></div>
 
 
             <div class="docstring"><p>Jeden wiersz tabeli <code>products</code>.</p>
-
-<h6 id="attributes">Attributes:</h6>
-
-<ul>
-<li><strong>id:</strong>  Identyfikator produktu.</li>
-<li><strong>sku:</strong>  Unikalny kod magazynowy.</li>
-<li><strong>name:</strong>  Nazwa produktu.</li>
-<li><strong>category:</strong>  Kategoria towaru.</li>
-<li><strong>unit:</strong>  Jednostka miary.</li>
-<li><strong>unit_weight_kg:</strong>  Waga jednej jednostki w kilogramach.</li>
-<li><strong>min_stock:</strong>  Próg alarmowy niskiego stanu.</li>
-<li><strong>created_at:</strong>  Moment dodania produktu do bazy.</li>
-<li><strong>updated_at:</strong>  Moment ostatniej edycji karty produktu.</li>
-</ul>
 </div>
 
 
@@ -600,7 +689,9 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#Product.id"></a>
     
-    
+            <div class="docstring"><p>Identyfikator produktu.</p>
+</div>
+
 
                             </div>
                             <div id="Product.sku" class="classattr">
@@ -611,7 +702,9 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#Product.sku"></a>
     
-    
+            <div class="docstring"><p>Unikalny kod magazynowy.</p>
+</div>
+
 
                             </div>
                             <div id="Product.name" class="classattr">
@@ -622,7 +715,9 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#Product.name"></a>
     
-    
+            <div class="docstring"><p>Nazwa produktu.</p>
+</div>
+
 
                             </div>
                             <div id="Product.category" class="classattr">
@@ -633,7 +728,9 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#Product.category"></a>
     
-    
+            <div class="docstring"><p>Kategoria towaru.</p>
+</div>
+
 
                             </div>
                             <div id="Product.unit" class="classattr">
@@ -644,7 +741,9 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#Product.unit"></a>
     
-    
+            <div class="docstring"><p>Jednostka miary.</p>
+</div>
+
 
                             </div>
                             <div id="Product.unit_weight_kg" class="classattr">
@@ -655,7 +754,9 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#Product.unit_weight_kg"></a>
     
-    
+            <div class="docstring"><p>Waga jednej jednostki w kilogramach.</p>
+</div>
+
 
                             </div>
                             <div id="Product.min_stock" class="classattr">
@@ -666,7 +767,9 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#Product.min_stock"></a>
     
-    
+            <div class="docstring"><p>Próg alarmowy niskiego stanu.</p>
+</div>
+
 
                             </div>
                             <div id="Product.created_at" class="classattr">
@@ -677,7 +780,9 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#Product.created_at"></a>
     
-    
+            <div class="docstring"><p>Moment dodania produktu do bazy.</p>
+</div>
+
 
                             </div>
                             <div id="Product.updated_at" class="classattr">
@@ -688,7 +793,9 @@ i ostatniej edycji karty produktu.</p>
     </div>
     <a class="headerlink" href="#Product.updated_at"></a>
     
-    
+            <div class="docstring"><p>Moment ostatniej edycji karty produktu.</p>
+</div>
+
 
                             </div>
                 </section>
@@ -703,16 +810,16 @@ i ostatniej edycji karty produktu.</p>
 
     </div>
     <a class="headerlink" href="#purchase_price"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="purchase_price-114"><a href="#purchase_price-114"><span class="linenos">114</span></a><span class="k">def</span><span class="w"> </span><span class="nf">purchase_price</span><span class="p">(</span><span class="n">product</span><span class="p">:</span> <span class="n">Product</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Decimal</span><span class="p">:</span>
-</span><span id="purchase_price-115"><a href="#purchase_price-115"><span class="linenos">115</span></a><span class="w">    </span><span class="sd">"""Zwraca katalogową cenę zakupu produktu.</span>
-</span><span id="purchase_price-116"><a href="#purchase_price-116"><span class="linenos">116</span></a>
-</span><span id="purchase_price-117"><a href="#purchase_price-117"><span class="linenos">117</span></a><span class="sd">    Args:</span>
-</span><span id="purchase_price-118"><a href="#purchase_price-118"><span class="linenos">118</span></a><span class="sd">        product: Produkt, którego cenę chcemy poznać.</span>
-</span><span id="purchase_price-119"><a href="#purchase_price-119"><span class="linenos">119</span></a>
-</span><span id="purchase_price-120"><a href="#purchase_price-120"><span class="linenos">120</span></a><span class="sd">    Returns:</span>
-</span><span id="purchase_price-121"><a href="#purchase_price-121"><span class="linenos">121</span></a><span class="sd">        Cena zakupu jednej jednostki w złotych.</span>
-</span><span id="purchase_price-122"><a href="#purchase_price-122"><span class="linenos">122</span></a><span class="sd">    """</span>
-</span><span id="purchase_price-123"><a href="#purchase_price-123"><span class="linenos">123</span></a>    <span class="k">return</span> <span class="n">PURCHASE_PRICES</span><span class="p">[</span><span class="n">product</span><span class="o">.</span><span class="n">sku</span><span class="p">]</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="purchase_price-139"><a href="#purchase_price-139"><span class="linenos">139</span></a><span class="k">def</span><span class="w"> </span><span class="nf">purchase_price</span><span class="p">(</span><span class="n">product</span><span class="p">:</span> <span class="n">Product</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Decimal</span><span class="p">:</span>
+</span><span id="purchase_price-140"><a href="#purchase_price-140"><span class="linenos">140</span></a><span class="w">    </span><span class="sd">"""Zwraca katalogową cenę zakupu produktu.</span>
+</span><span id="purchase_price-141"><a href="#purchase_price-141"><span class="linenos">141</span></a>
+</span><span id="purchase_price-142"><a href="#purchase_price-142"><span class="linenos">142</span></a><span class="sd">    Args:</span>
+</span><span id="purchase_price-143"><a href="#purchase_price-143"><span class="linenos">143</span></a><span class="sd">        product: Produkt, którego cenę chcemy poznać.</span>
+</span><span id="purchase_price-144"><a href="#purchase_price-144"><span class="linenos">144</span></a>
+</span><span id="purchase_price-145"><a href="#purchase_price-145"><span class="linenos">145</span></a><span class="sd">    Returns:</span>
+</span><span id="purchase_price-146"><a href="#purchase_price-146"><span class="linenos">146</span></a><span class="sd">        Cena zakupu jednej jednostki w złotych.</span>
+</span><span id="purchase_price-147"><a href="#purchase_price-147"><span class="linenos">147</span></a><span class="sd">    """</span>
+</span><span id="purchase_price-148"><a href="#purchase_price-148"><span class="linenos">148</span></a>    <span class="k">return</span> <span class="n">PURCHASE_PRICES</span><span class="p">[</span><span class="n">product</span><span class="o">.</span><span class="n">sku</span><span class="p">]</span>
 </span></pre></div>
 
 
@@ -744,59 +851,68 @@ i ostatniej edycji karty produktu.</p>
 
     </div>
     <a class="headerlink" href="#generate_products_data"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="generate_products_data-126"><a href="#generate_products_data-126"><span class="linenos">126</span></a><span class="k">def</span><span class="w"> </span><span class="nf">generate_products_data</span><span class="p">(</span><span class="n">rng</span><span class="p">:</span> <span class="n">Random</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="n">date</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="n">date</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Product</span><span class="p">]:</span>
-</span><span id="generate_products_data-127"><a href="#generate_products_data-127"><span class="linenos">127</span></a><span class="w">    </span><span class="sd">"""Tworzy po jednym produkcie dla każdej pozycji katalogu.</span>
-</span><span id="generate_products_data-128"><a href="#generate_products_data-128"><span class="linenos">128</span></a>
-</span><span id="generate_products_data-129"><a href="#generate_products_data-129"><span class="linenos">129</span></a><span class="sd">    Większość produktów istnieje już przed początkiem okresu. Około 15% pojawia</span>
-</span><span id="generate_products_data-130"><a href="#generate_products_data-130"><span class="linenos">130</span></a><span class="sd">    się w jego trakcie, więc ich pierwsze ruchy magazynowe są późniejsze.</span>
-</span><span id="generate_products_data-131"><a href="#generate_products_data-131"><span class="linenos">131</span></a>
-</span><span id="generate_products_data-132"><a href="#generate_products_data-132"><span class="linenos">132</span></a><span class="sd">    Args:</span>
-</span><span id="generate_products_data-133"><a href="#generate_products_data-133"><span class="linenos">133</span></a><span class="sd">        rng: Generator liczb losowych współdzielony przez wszystkie skrypty.</span>
-</span><span id="generate_products_data-134"><a href="#generate_products_data-134"><span class="linenos">134</span></a><span class="sd">        start: Pierwszy dzień symulowanych ruchów.</span>
-</span><span id="generate_products_data-135"><a href="#generate_products_data-135"><span class="linenos">135</span></a><span class="sd">        end: Ostatni dzień symulowanych ruchów.</span>
-</span><span id="generate_products_data-136"><a href="#generate_products_data-136"><span class="linenos">136</span></a>
-</span><span id="generate_products_data-137"><a href="#generate_products_data-137"><span class="linenos">137</span></a><span class="sd">    Returns:</span>
-</span><span id="generate_products_data-138"><a href="#generate_products_data-138"><span class="linenos">138</span></a><span class="sd">        Lista produktów z identyfikatorami od 1.</span>
-</span><span id="generate_products_data-139"><a href="#generate_products_data-139"><span class="linenos">139</span></a><span class="sd">    """</span>
-</span><span id="generate_products_data-140"><a href="#generate_products_data-140"><span class="linenos">140</span></a>    <span class="n">products</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span id="generate_products_data-141"><a href="#generate_products_data-141"><span class="linenos">141</span></a>
-</span><span id="generate_products_data-142"><a href="#generate_products_data-142"><span class="linenos">142</span></a>    <span class="k">for</span> <span class="n">product_id</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">CATALOG</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
-</span><span id="generate_products_data-143"><a href="#generate_products_data-143"><span class="linenos">143</span></a>        <span class="k">if</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">NEW_PRODUCT_SHARE</span><span class="p">:</span>
-</span><span id="generate_products_data-144"><a href="#generate_products_data-144"><span class="linenos">144</span></a>            <span class="n">created_at</span> <span class="o">=</span> <span class="n">_random_moment</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">start</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">14</span><span class="p">),</span> <span class="n">end</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">30</span><span class="p">))</span>
-</span><span id="generate_products_data-145"><a href="#generate_products_data-145"><span class="linenos">145</span></a>        <span class="k">else</span><span class="p">:</span>
-</span><span id="generate_products_data-146"><a href="#generate_products_data-146"><span class="linenos">146</span></a>            <span class="n">created_at</span> <span class="o">=</span> <span class="n">_random_moment</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">start</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">365</span><span class="p">),</span> <span class="n">start</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
-</span><span id="generate_products_data-147"><a href="#generate_products_data-147"><span class="linenos">147</span></a>
-</span><span id="generate_products_data-148"><a href="#generate_products_data-148"><span class="linenos">148</span></a>        <span class="n">updated_at</span> <span class="o">=</span> <span class="n">created_at</span>
-</span><span id="generate_products_data-149"><a href="#generate_products_data-149"><span class="linenos">149</span></a>        <span class="k">if</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">EDITED_PRODUCT_SHARE</span><span class="p">:</span>
-</span><span id="generate_products_data-150"><a href="#generate_products_data-150"><span class="linenos">150</span></a>            <span class="n">updated_at</span> <span class="o">=</span> <span class="n">_random_moment</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">created_at</span><span class="o">.</span><span class="n">date</span><span class="p">()</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">end</span><span class="p">)</span>
-</span><span id="generate_products_data-151"><a href="#generate_products_data-151"><span class="linenos">151</span></a>
-</span><span id="generate_products_data-152"><a href="#generate_products_data-152"><span class="linenos">152</span></a>        <span class="n">products</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Product</span><span class="p">(</span>
-</span><span id="generate_products_data-153"><a href="#generate_products_data-153"><span class="linenos">153</span></a>            <span class="nb">id</span><span class="o">=</span><span class="n">product_id</span><span class="p">,</span>
-</span><span id="generate_products_data-154"><a href="#generate_products_data-154"><span class="linenos">154</span></a>            <span class="n">sku</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">sku</span><span class="p">,</span>
-</span><span id="generate_products_data-155"><a href="#generate_products_data-155"><span class="linenos">155</span></a>            <span class="n">name</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-</span><span id="generate_products_data-156"><a href="#generate_products_data-156"><span class="linenos">156</span></a>            <span class="n">category</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">category</span><span class="p">,</span>
-</span><span id="generate_products_data-157"><a href="#generate_products_data-157"><span class="linenos">157</span></a>            <span class="n">unit</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">unit</span><span class="p">,</span>
-</span><span id="generate_products_data-158"><a href="#generate_products_data-158"><span class="linenos">158</span></a>            <span class="n">unit_weight_kg</span><span class="o">=</span><span class="n">Decimal</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">unit_weight_kg</span><span class="p">),</span>
-</span><span id="generate_products_data-159"><a href="#generate_products_data-159"><span class="linenos">159</span></a>            <span class="n">min_stock</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">min_stock</span><span class="p">,</span>
-</span><span id="generate_products_data-160"><a href="#generate_products_data-160"><span class="linenos">160</span></a>            <span class="n">created_at</span><span class="o">=</span><span class="n">created_at</span><span class="p">,</span>
-</span><span id="generate_products_data-161"><a href="#generate_products_data-161"><span class="linenos">161</span></a>            <span class="n">updated_at</span><span class="o">=</span><span class="n">updated_at</span><span class="p">,</span>
-</span><span id="generate_products_data-162"><a href="#generate_products_data-162"><span class="linenos">162</span></a>        <span class="p">))</span>
-</span><span id="generate_products_data-163"><a href="#generate_products_data-163"><span class="linenos">163</span></a>
-</span><span id="generate_products_data-164"><a href="#generate_products_data-164"><span class="linenos">164</span></a>    <span class="k">return</span> <span class="n">products</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="generate_products_data-151"><a href="#generate_products_data-151"><span class="linenos">151</span></a><span class="k">def</span><span class="w"> </span><span class="nf">generate_products_data</span><span class="p">(</span><span class="n">rng</span><span class="p">:</span> <span class="n">Random</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="n">date</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="n">date</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Product</span><span class="p">]:</span>
+</span><span id="generate_products_data-152"><a href="#generate_products_data-152"><span class="linenos">152</span></a><span class="w">    </span><span class="sd">"""Tworzy po jednym produkcie dla każdej pozycji katalogu ``CATALOG``.</span>
+</span><span id="generate_products_data-153"><a href="#generate_products_data-153"><span class="linenos">153</span></a>
+</span><span id="generate_products_data-154"><a href="#generate_products_data-154"><span class="linenos">154</span></a><span class="sd">    Większość produktów powstała przed początkiem okresu, najwyżej</span>
+</span><span id="generate_products_data-155"><a href="#generate_products_data-155"><span class="linenos">155</span></a><span class="sd">    ``EXISTING_PRODUCT_MAX_AGE_DAYS`` dni wcześniej. Część określona przez</span>
+</span><span id="generate_products_data-156"><a href="#generate_products_data-156"><span class="linenos">156</span></a><span class="sd">    ``NEW_PRODUCT_SHARE`` pojawia się w trakcie okresu, w granicach wyznaczonych</span>
+</span><span id="generate_products_data-157"><a href="#generate_products_data-157"><span class="linenos">157</span></a><span class="sd">    przez ``NEW_PRODUCT_DELAY_DAYS`` i ``NEW_PRODUCT_MIN_LIFETIME_DAYS``.</span>
+</span><span id="generate_products_data-158"><a href="#generate_products_data-158"><span class="linenos">158</span></a><span class="sd">    Karty części produktów, określonej przez ``EDITED_PRODUCT_SHARE``, były później edytowane.</span>
+</span><span id="generate_products_data-159"><a href="#generate_products_data-159"><span class="linenos">159</span></a>
+</span><span id="generate_products_data-160"><a href="#generate_products_data-160"><span class="linenos">160</span></a><span class="sd">    Args:</span>
+</span><span id="generate_products_data-161"><a href="#generate_products_data-161"><span class="linenos">161</span></a><span class="sd">        rng: Generator liczb losowych współdzielony przez wszystkie skrypty.</span>
+</span><span id="generate_products_data-162"><a href="#generate_products_data-162"><span class="linenos">162</span></a><span class="sd">        start: Pierwszy dzień symulowanych ruchów.</span>
+</span><span id="generate_products_data-163"><a href="#generate_products_data-163"><span class="linenos">163</span></a><span class="sd">        end: Ostatni dzień symulowanych ruchów; co najmniej ``MIN_PERIOD_DAYS`` po ``start``.</span>
+</span><span id="generate_products_data-164"><a href="#generate_products_data-164"><span class="linenos">164</span></a>
+</span><span id="generate_products_data-165"><a href="#generate_products_data-165"><span class="linenos">165</span></a><span class="sd">    Returns:</span>
+</span><span id="generate_products_data-166"><a href="#generate_products_data-166"><span class="linenos">166</span></a><span class="sd">        Lista produktów z identyfikatorami od 1.</span>
+</span><span id="generate_products_data-167"><a href="#generate_products_data-167"><span class="linenos">167</span></a><span class="sd">    """</span>
+</span><span id="generate_products_data-168"><a href="#generate_products_data-168"><span class="linenos">168</span></a>    <span class="n">products</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="generate_products_data-169"><a href="#generate_products_data-169"><span class="linenos">169</span></a>    <span class="n">new_products_from</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">NEW_PRODUCT_DELAY_DAYS</span><span class="p">)</span>
+</span><span id="generate_products_data-170"><a href="#generate_products_data-170"><span class="linenos">170</span></a>    <span class="n">new_products_to</span> <span class="o">=</span> <span class="n">end</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">NEW_PRODUCT_MIN_LIFETIME_DAYS</span><span class="p">)</span>
+</span><span id="generate_products_data-171"><a href="#generate_products_data-171"><span class="linenos">171</span></a>    <span class="n">existing_products_from</span> <span class="o">=</span> <span class="n">start</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">EXISTING_PRODUCT_MAX_AGE_DAYS</span><span class="p">)</span>
+</span><span id="generate_products_data-172"><a href="#generate_products_data-172"><span class="linenos">172</span></a>
+</span><span id="generate_products_data-173"><a href="#generate_products_data-173"><span class="linenos">173</span></a>    <span class="k">for</span> <span class="n">product_id</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">CATALOG</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+</span><span id="generate_products_data-174"><a href="#generate_products_data-174"><span class="linenos">174</span></a>        <span class="k">if</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">NEW_PRODUCT_SHARE</span><span class="p">:</span>
+</span><span id="generate_products_data-175"><a href="#generate_products_data-175"><span class="linenos">175</span></a>            <span class="n">created_at</span> <span class="o">=</span> <span class="n">_random_moment</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">new_products_from</span><span class="p">,</span> <span class="n">new_products_to</span><span class="p">)</span>
+</span><span id="generate_products_data-176"><a href="#generate_products_data-176"><span class="linenos">176</span></a>        <span class="k">else</span><span class="p">:</span>
+</span><span id="generate_products_data-177"><a href="#generate_products_data-177"><span class="linenos">177</span></a>            <span class="n">created_at</span> <span class="o">=</span> <span class="n">_random_moment</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">existing_products_from</span><span class="p">,</span> <span class="n">start</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+</span><span id="generate_products_data-178"><a href="#generate_products_data-178"><span class="linenos">178</span></a>
+</span><span id="generate_products_data-179"><a href="#generate_products_data-179"><span class="linenos">179</span></a>        <span class="n">updated_at</span> <span class="o">=</span> <span class="n">created_at</span>
+</span><span id="generate_products_data-180"><a href="#generate_products_data-180"><span class="linenos">180</span></a>        <span class="k">if</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">EDITED_PRODUCT_SHARE</span><span class="p">:</span>
+</span><span id="generate_products_data-181"><a href="#generate_products_data-181"><span class="linenos">181</span></a>            <span class="n">updated_at</span> <span class="o">=</span> <span class="n">_random_moment</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">created_at</span><span class="o">.</span><span class="n">date</span><span class="p">()</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">end</span><span class="p">)</span>
+</span><span id="generate_products_data-182"><a href="#generate_products_data-182"><span class="linenos">182</span></a>
+</span><span id="generate_products_data-183"><a href="#generate_products_data-183"><span class="linenos">183</span></a>        <span class="n">products</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Product</span><span class="p">(</span>
+</span><span id="generate_products_data-184"><a href="#generate_products_data-184"><span class="linenos">184</span></a>            <span class="nb">id</span><span class="o">=</span><span class="n">product_id</span><span class="p">,</span>
+</span><span id="generate_products_data-185"><a href="#generate_products_data-185"><span class="linenos">185</span></a>            <span class="n">sku</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">sku</span><span class="p">,</span>
+</span><span id="generate_products_data-186"><a href="#generate_products_data-186"><span class="linenos">186</span></a>            <span class="n">name</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+</span><span id="generate_products_data-187"><a href="#generate_products_data-187"><span class="linenos">187</span></a>            <span class="n">category</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">category</span><span class="p">,</span>
+</span><span id="generate_products_data-188"><a href="#generate_products_data-188"><span class="linenos">188</span></a>            <span class="n">unit</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">unit</span><span class="p">,</span>
+</span><span id="generate_products_data-189"><a href="#generate_products_data-189"><span class="linenos">189</span></a>            <span class="n">unit_weight_kg</span><span class="o">=</span><span class="n">Decimal</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">unit_weight_kg</span><span class="p">),</span>
+</span><span id="generate_products_data-190"><a href="#generate_products_data-190"><span class="linenos">190</span></a>            <span class="n">min_stock</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">min_stock</span><span class="p">,</span>
+</span><span id="generate_products_data-191"><a href="#generate_products_data-191"><span class="linenos">191</span></a>            <span class="n">created_at</span><span class="o">=</span><span class="n">created_at</span><span class="p">,</span>
+</span><span id="generate_products_data-192"><a href="#generate_products_data-192"><span class="linenos">192</span></a>            <span class="n">updated_at</span><span class="o">=</span><span class="n">updated_at</span><span class="p">,</span>
+</span><span id="generate_products_data-193"><a href="#generate_products_data-193"><span class="linenos">193</span></a>        <span class="p">))</span>
+</span><span id="generate_products_data-194"><a href="#generate_products_data-194"><span class="linenos">194</span></a>
+</span><span id="generate_products_data-195"><a href="#generate_products_data-195"><span class="linenos">195</span></a>    <span class="k">return</span> <span class="n">products</span>
 </span></pre></div>
 
 
-            <div class="docstring"><p>Tworzy po jednym produkcie dla każdej pozycji katalogu.</p>
+            <div class="docstring"><p>Tworzy po jednym produkcie dla każdej pozycji katalogu <code><a href="#CATALOG">CATALOG</a></code>.</p>
 
-<p>Większość produktów istnieje już przed początkiem okresu. Około 15% pojawia
-się w jego trakcie, więc ich pierwsze ruchy magazynowe są późniejsze.</p>
+<p>Większość produktów powstała przed początkiem okresu, najwyżej
+<code><a href="#EXISTING_PRODUCT_MAX_AGE_DAYS">EXISTING_PRODUCT_MAX_AGE_DAYS</a></code> dni wcześniej. Część określona przez
+<code><a href="#NEW_PRODUCT_SHARE">NEW_PRODUCT_SHARE</a></code> pojawia się w trakcie okresu, w granicach wyznaczonych
+przez <code><a href="#NEW_PRODUCT_DELAY_DAYS">NEW_PRODUCT_DELAY_DAYS</a></code> i <code><a href="#NEW_PRODUCT_MIN_LIFETIME_DAYS">NEW_PRODUCT_MIN_LIFETIME_DAYS</a></code>.
+Karty części produktów, określonej przez <code><a href="#EDITED_PRODUCT_SHARE">EDITED_PRODUCT_SHARE</a></code>, były później edytowane.</p>
 
 <h6 id="arguments">Arguments:</h6>
 
 <ul>
 <li><strong>rng:</strong>  Generator liczb losowych współdzielony przez wszystkie skrypty.</li>
 <li><strong>start:</strong>  Pierwszy dzień symulowanych ruchów.</li>
-<li><strong>end:</strong>  Ostatni dzień symulowanych ruchów.</li>
+<li><strong>end:</strong>  Ostatni dzień symulowanych ruchów; co najmniej <code><a href="#MIN_PERIOD_DAYS">MIN_PERIOD_DAYS</a></code> po <code>start</code>.</li>
 </ul>
 
 <h6 id="returns">Returns:</h6>

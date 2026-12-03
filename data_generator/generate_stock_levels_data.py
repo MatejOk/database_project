@@ -12,19 +12,19 @@ from generate_stock_movements_data import StockMovement
 
 @dataclass
 class StockLevel:
-    """Jeden wiersz tabeli ``stock_levels``.
-
-    Attributes:
-        product_id: Produkt leżący na lokalizacji.
-        location_id: Lokalizacja, na której leży produkt.
-        quantity: Aktualna ilość, zawsze dodatnia.
-        updated_at: Moment ostatniego ruchu tej pary produkt–lokalizacja.
-    """
+    """Jeden wiersz tabeli ``stock_levels``."""
 
     product_id: int
+    """Produkt leżący na lokalizacji."""
+
     location_id: int
+    """Lokalizacja, na której leży produkt."""
+
     quantity: int
+    """Aktualna ilość, zawsze dodatnia."""
+
     updated_at: datetime
+    """Moment ostatniego ruchu tej pary produkt–lokalizacja."""
 
 
 def generate_stock_levels_data(stock_movements: list[StockMovement]) -> list[StockLevel]:

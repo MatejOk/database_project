@@ -25,58 +25,106 @@ from generate_locations_data import Location, zone_for
 from generate_products_data import Product, purchase_price
 
 DOCUMENT_TYPES = ["PZ", "WZ", "MM"]
+"""Typy dokumentów: przyjęcie, wydanie i przesunięcie."""
+
 DOCUMENT_TYPE_WEIGHTS = [12, 73, 15]
-OPENING_DOCUMENT_SIZE = 8
-ORDER_STEP = {"szt.": 1, "kg": 5, "m": 100}
-CLIENT_DISCOUNTS_PERCENT = [0, 0, 3, 5, 8]
+"""Wagi losowania typów z ``DOCUMENT_TYPES``, w tej samej kolejności."""
+
+DAILY_DOCUMENTS_SPREAD = 0.3
+"""Odchylenie standardowe dziennej liczby dokumentów jako ułamek średniej."""
+
+WORKDAY_START = time(7, 0)
+"""Godzina, od której powstają dokumenty."""
+
+WORKDAY_END = time(16, 0)
+"""Godzina, do której powstają dokumenty."""
+
 POLISH_HOLIDAYS = holidays.country_holidays("PL")
+"""Polskie dni świąteczne, w które magazyn nie pracuje."""
+
+OPENING_DOCUMENT_SIZE = 8
+"""Liczba produktów na jednym dokumencie PZ bilansu otwarcia."""
+
+RESTOCK_LINES = (3, 10)
+"""Najmniejsza i największa liczba produktów na zwykłym dokumencie PZ."""
+
+TARGET_STOCK_FACTOR = (2.0, 3.5)
+"""Zakres poziomu, do którego PZ uzupełnia stan, jako wielokrotność ``min_stock``."""
+
+ORDER_STEP = {"szt.": 1, "kg": 5, "m": 100}
+"""Wielokrotność, do której zaokrąglana jest ilość na PZ, dla każdej jednostki miary."""
+
+PURCHASE_PRICE_SPREAD = (0.95, 1.05)
+"""Zakres mnożnika ceny katalogowej, z którego losowana jest cena zakupu na PZ."""
+
+SALE_MARGIN = (1.18, 1.40)
+"""Zakres mnożnika ceny katalogowej, z którego losowana jest stała cena sprzedaży produktu."""
+
+ISSUE_LINES = (1, 5)
+"""Najmniejsza i największa liczba produktów na dokumencie WZ."""
+
+ORDER_SIZE_FACTOR = (0.05, 0.3)
+"""Zakres wielkości zamówienia klienta jako ułamek ``min_stock`` produktu."""
+
+CLIENT_DISCOUNTS_PERCENT = [0, 0, 3, 5, 8]
+"""Rabaty w procentach losowane dla dokumentu WZ; wartość powtórzona jest losowana częściej."""
+
+TRANSFER_LINES = (1, 3)
+"""Najmniejsza i największa liczba produktów na dokumencie MM."""
 
 
 @dataclass
 class StockMovement:
-    """Jeden wiersz tabeli ``stock_movements``, czyli jedna linia dokumentu.
-
-    Attributes:
-        id: Identyfikator ruchu; kolejne ruchy mają rosnące identyfikatory.
-        product_id: Przemieszczany produkt.
-        contractor_id: Dostawca przy PZ, klient przy WZ, ``None`` przy MM.
-        from_location_id: Lokalizacja źródłowa; ``None`` przy PZ.
-        to_location_id: Lokalizacja docelowa; ``None`` przy WZ.
-        movement_type: ``PZ``, ``WZ`` albo ``MM``.
-        quantity: Ilość towaru, zawsze dodatnia.
-        unit_price: Cena jednostkowa; ``None`` przy MM.
-        document_ref: Numer dokumentu, np. ``PZ/2026/03/004``.
-        created_at: Moment wykonania ruchu.
-    """
+    """Jeden wiersz tabeli ``stock_movements``, czyli jedna linia dokumentu."""
 
     id: int
+    """Identyfikator ruchu; kolejne ruchy mają rosnące identyfikatory."""
+
     product_id: int
+    """Przemieszczany produkt."""
+
     contractor_id: int | None
+    """Dostawca przy PZ, klient przy WZ, ``None`` przy MM."""
+
     from_location_id: int | None
+    """Lokalizacja źródłowa; ``None`` przy PZ."""
+
     to_location_id: int | None
+    """Lokalizacja docelowa; ``None`` przy WZ."""
+
     movement_type: str
+    """``PZ``, ``WZ`` albo ``MM``."""
+
     quantity: int
+    """Ilość towaru, zawsze dodatnia."""
+
     unit_price: Decimal | None
+    """Cena jednostkowa; ``None`` przy MM."""
+
     document_ref: str
+    """Numer dokumentu, np. ``PZ/2026/03/004``."""
+
     created_at: datetime
+    """Moment wykonania ruchu."""
 
 
 class Line(NamedTuple):
-    """Linia dokumentu, zanim dokument dostanie numer.
-
-    Attributes:
-        product_id: Przemieszczany produkt.
-        from_location_id: Lokalizacja źródłowa albo ``None``.
-        to_location_id: Lokalizacja docelowa albo ``None``.
-        quantity: Ilość towaru.
-        unit_price: Cena jednostkowa albo ``None``.
-    """
+    """Linia dokumentu, zanim dokument dostanie numer."""
 
     product_id: int
+    """Przemieszczany produkt."""
+
     from_location_id: int | None
+    """Lokalizacja źródłowa albo ``None``."""
+
     to_location_id: int | None
+    """Lokalizacja docelowa albo ``None``."""
+
     quantity: int
+    """Ilość towaru."""
+
     unit_price: Decimal | None
+    """Cena jednostkowa albo ``None``."""
 
 
 class Warehouse:
@@ -94,9 +142,16 @@ class Warehouse:
         active_locations = [location for location in locations if location.is_active]
 
         self.zone = {location.id: location.zone for location in active_locations}
+        """Strefa każdej aktywnej lokalizacji: ``{id lokalizacji: nazwa strefy}``."""
+
         self.capacity = {location.id: location.max_weight_kg for location in active_locations}
+        """Nośność każdej aktywnej lokalizacji w kilogramach."""
+
         self.load = {location.id: Decimal(0) for location in active_locations}
+        """Aktualna waga towaru na każdej aktywnej lokalizacji w kilogramach."""
+
         self.stock: dict[int, dict[int, int]] = {}
+        """Aktualny stan: ``{id produktu: {id lokalizacji: ilość}}``."""
 
     def places(self, product: Product) -> dict[int, int]:
         """Zwraca lokalizacje, na których leży produkt, razem z ilościami.
@@ -255,20 +310,39 @@ class MovementSimulation:
 
     def __init__(self, rng: Random, products: list[Product], locations: list[Location], contractors: list[Contractor]):
         self.rng = rng
+        """Generator liczb losowych."""
+
         self.products = products
+        """Wszystkie produkty."""
+
         self.warehouse = Warehouse(locations)
+        """Stan magazynu zmieniany przez kolejne dokumenty."""
+
         self.suppliers = [c for c in contractors if c.contractor_type in ("SUPPLIER", "BOTH")]
+        """Kontrahenci, od których można przyjąć towar."""
+
         self.clients = [c for c in contractors if c.contractor_type in ("CLIENT", "BOTH")]
+        """Kontrahenci, którym można wydać towar."""
+
         self.client_weights = [rng.uniform(0.1, 1.0) ** 2 for _ in self.clients]
-        self.sale_prices = {p.id: _vary_price(rng, purchase_price(p), 1.18, 1.40) for p in products}
+        """Wagi losowania klientów; część klientów kupuje dużo częściej niż pozostali."""
+
+        self.sale_prices = {p.id: _vary_price(rng, purchase_price(p), SALE_MARGIN) for p in products}
+        """Stała cena sprzedaży każdego produktu: cena katalogowa razy mnożnik z ``SALE_MARGIN``."""
+
         self.document_numbers: dict[tuple[str, int, int], int] = {}
+        """Ostatni numer dokumentu dla każdej trójki (typ, rok, miesiąc)."""
+
         self.movements: list[StockMovement] = []
+        """Ruchy utworzone do tej pory."""
 
     def run(self, days: list[date], docs_per_day: float) -> list[StockMovement]:
         """Przeprowadza symulację dla podanych dni roboczych.
 
-        Pierwszego dnia powstaje bilans otwarcia. Każdego kolejnego dnia
-        powstaje losowa liczba dokumentów PZ, WZ i MM.
+        Pierwszego dnia powstaje bilans otwarcia. Każdego kolejnego dnia powstaje
+        losowa liczba dokumentów (średnio ``docs_per_day``, z rozrzutem
+        ``DAILY_DOCUMENTS_SPREAD``), a typ każdego z nich jest losowany według
+        ``DOCUMENT_TYPE_WEIGHTS``.
 
         Args:
             days: Dni robocze w kolejności chronologicznej.
@@ -281,7 +355,7 @@ class MovementSimulation:
         self.opening_balance(first_day)
 
         for day in other_days:
-            count = max(0, round(self.rng.gauss(docs_per_day, docs_per_day * 0.3)))
+            count = max(0, round(self.rng.gauss(docs_per_day, docs_per_day * DAILY_DOCUMENTS_SPREAD)))
 
             for moment in _random_moments(self.rng, day, count):
                 document_type = self.rng.choices(DOCUMENT_TYPES, DOCUMENT_TYPE_WEIGHTS)[0]
@@ -298,6 +372,8 @@ class MovementSimulation:
     def opening_balance(self, day: date) -> None:
         """Przyjmuje na stan wszystkie istniejące produkty kilkoma dokumentami PZ.
 
+        Na jednym dokumencie jest najwyżej ``OPENING_DOCUMENT_SIZE`` produktów.
+
         Args:
             day: Pierwszy dzień symulacji.
         """
@@ -313,7 +389,8 @@ class MovementSimulation:
     def restock(self, moment: datetime) -> None:
         """Zamawia produkty, których stan spadł poniżej ``min_stock``.
 
-        Najpierw zamawiane są produkty z największym niedoborem.
+        Na jeden dokument trafia liczba produktów z zakresu ``RESTOCK_LINES``,
+        zaczynając od produktów z największym niedoborem.
 
         Args:
             moment: Moment wystawienia dokumentu PZ.
@@ -321,10 +398,15 @@ class MovementSimulation:
         missing = [p for p in self.available_products(moment) if self.warehouse.total(p) < p.min_stock]
         missing.sort(key=lambda p: self.warehouse.total(p) / p.min_stock)
 
-        self.receive(moment, missing[:self.rng.randint(3, 10)])
+        self.receive(moment, missing[:self.rng.randint(*RESTOCK_LINES)])
 
     def receive(self, moment: datetime, products: list[Product]) -> None:
-        """Tworzy dokument PZ, który uzupełnia stan do 2–3,5 × ``min_stock``.
+        """Tworzy dokument PZ od losowego dostawcy.
+
+        Stan każdego produktu jest uzupełniany do poziomu ``min_stock`` razy
+        mnożnik z ``TARGET_STOCK_FACTOR``, a ilość zaokrąglana w górę według
+        ``ORDER_STEP``. Cena zakupu to cena katalogowa razy mnożnik
+        z ``PURCHASE_PRICE_SPREAD``.
 
         Args:
             moment: Moment wystawienia dokumentu.
@@ -334,9 +416,9 @@ class MovementSimulation:
         lines = []
 
         for product in products:
-            target = product.min_stock * self.rng.uniform(2.0, 3.5)
+            target = product.min_stock * self.rng.uniform(*TARGET_STOCK_FACTOR)
             quantity = _round_up(target - self.warehouse.total(product), ORDER_STEP[product.unit])
-            price = _vary_price(self.rng, purchase_price(product), 0.95, 1.05)
+            price = _vary_price(self.rng, purchase_price(product), PURCHASE_PRICE_SPREAD)
 
             for location_id, portion in self.warehouse.receive(product, quantity, self.rng):
                 lines.append(Line(product.id, None, location_id, portion, price))
@@ -344,9 +426,12 @@ class MovementSimulation:
         self.add_document("PZ", moment, supplier, lines)
 
     def sell(self, moment: datetime) -> None:
-        """Tworzy dokument WZ: wydanie od 1 do 5 produktów jednemu klientowi.
+        """Tworzy dokument WZ: wydanie produktów jednemu klientowi.
 
-        Klient nie dostanie więcej, niż jest w magazynie.
+        Liczba produktów pochodzi z zakresu ``ISSUE_LINES``. Zamawiana ilość to
+        ``min_stock`` razy mnożnik z ``ORDER_SIZE_FACTOR``, ale klient nie dostanie
+        więcej, niż jest w magazynie. Cena to cena sprzedaży pomniejszona o rabat
+        z ``CLIENT_DISCOUNTS_PERCENT``.
 
         Args:
             moment: Moment wystawienia dokumentu.
@@ -359,8 +444,8 @@ class MovementSimulation:
         discount = Decimal(self.rng.choice(CLIENT_DISCOUNTS_PERCENT)) / 100
         lines = []
 
-        for product in self.rng.sample(in_stock, min(len(in_stock), self.rng.randint(1, 5))):
-            demand = max(1, round(product.min_stock * self.rng.uniform(0.05, 0.3)))
+        for product in self.rng.sample(in_stock, min(len(in_stock), self.rng.randint(*ISSUE_LINES))):
+            demand = max(1, round(product.min_stock * self.rng.uniform(*ORDER_SIZE_FACTOR)))
             quantity = min(demand, self.warehouse.total(product))
             price = _money(self.sale_prices[product.id] * (1 - discount))
 
@@ -370,7 +455,9 @@ class MovementSimulation:
         self.add_document("WZ", moment, client, lines)
 
     def relocate(self, moment: datetime) -> None:
-        """Tworzy dokument MM: przesunięcia od 1 do 3 produktów w obrębie ich stref.
+        """Tworzy dokument MM: przesunięcia produktów w obrębie ich stref.
+
+        Liczba przesuwanych produktów pochodzi z zakresu ``TRANSFER_LINES``.
 
         Args:
             moment: Moment wystawienia dokumentu.
@@ -378,7 +465,7 @@ class MovementSimulation:
         in_stock = [p for p in self.products if self.warehouse.total(p) > 0]
         lines = []
 
-        for product in self.rng.sample(in_stock, min(len(in_stock), self.rng.randint(1, 3))):
+        for product in self.rng.sample(in_stock, min(len(in_stock), self.rng.randint(*TRANSFER_LINES))):
             source, parts = self.warehouse.transfer(product, self.rng)
 
             for target, portion in parts:
@@ -481,9 +568,10 @@ def working_days(start: date, end: date) -> list[date]:
 
 
 def _random_moments(rng: Random, day: date, count: int) -> list[datetime]:
-    """Losuje ``count`` momentów danego dnia między 7:00 a 16:00 i sortuje je rosnąco."""
-    opening = datetime.combine(day, time(7, 0))
-    moments = [opening + timedelta(seconds=rng.randrange(9 * 3600)) for _ in range(count)]
+    """Losuje ``count`` momentów między ``WORKDAY_START`` a ``WORKDAY_END`` i sortuje je rosnąco."""
+    opening = datetime.combine(day, WORKDAY_START)
+    shift_seconds = int((datetime.combine(day, WORKDAY_END) - opening).total_seconds())
+    moments = [opening + timedelta(seconds=rng.randrange(shift_seconds)) for _ in range(count)]
 
     return sorted(moments)
 
@@ -493,9 +581,9 @@ def _round_up(value: float, step: int) -> int:
     return math.ceil(value / step) * step
 
 
-def _vary_price(rng: Random, price: Decimal, low: float, high: float) -> Decimal:
-    """Mnoży cenę przez losowy współczynnik z przedziału ``[low, high]``."""
-    factor = Decimal(str(round(rng.uniform(low, high), 3)))
+def _vary_price(rng: Random, price: Decimal, factor_range: tuple[float, float]) -> Decimal:
+    """Mnoży cenę przez losowy współczynnik z zakresu ``factor_range``."""
+    factor = Decimal(str(round(rng.uniform(*factor_range), 3)))
 
     return _money(price * factor)
 

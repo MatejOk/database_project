@@ -11,30 +11,48 @@ from decimal import Decimal
 from random import Random
 from typing import NamedTuple
 
+EXISTING_PRODUCT_MAX_AGE_DAYS = 365
+"""Produkty istniejące przed początkiem okresu powstały najwyżej tyle dni wcześniej."""
+
 NEW_PRODUCT_SHARE = 0.15
+"""Udział produktów, które pojawiają się dopiero w trakcie okresu."""
+
+NEW_PRODUCT_DELAY_DAYS = 14
+"""Nowy produkt pojawia się najwcześniej tyle dni po początku okresu."""
+
+NEW_PRODUCT_MIN_LIFETIME_DAYS = 30
+"""Nowy produkt pojawia się najpóźniej tyle dni przed końcem okresu, żeby zdążył mieć ruchy."""
+
+MIN_PERIOD_DAYS = NEW_PRODUCT_DELAY_DAYS + NEW_PRODUCT_MIN_LIFETIME_DAYS
+"""Najkrótszy okres, w którym zmieszczą się daty utworzenia nowych produktów."""
+
 EDITED_PRODUCT_SHARE = 0.3
+"""Udział produktów, których karta była edytowana po utworzeniu."""
 
 
 class CatalogItem(NamedTuple):
-    """Pozycja katalogu, z której powstaje jeden produkt.
-
-    Attributes:
-        sku: Unikalny kod magazynowy.
-        name: Nazwa produktu.
-        category: Kategoria: Elektronika, Kable, Akcesoria albo Inne.
-        unit: Jednostka miary: ``szt.``, ``m`` albo ``kg``.
-        unit_weight_kg: Waga jednej jednostki w kilogramach.
-        purchase_price: Cena zakupu jednej jednostki w złotych.
-        min_stock: Próg alarmowy niskiego stanu.
-    """
+    """Pozycja katalogu, z której powstaje jeden produkt."""
 
     sku: str
+    """Unikalny kod magazynowy."""
+
     name: str
+    """Nazwa produktu."""
+
     category: str
+    """Kategoria: Elektronika, Kable, Akcesoria albo Inne."""
+
     unit: str
+    """Jednostka miary: ``szt.``, ``m`` albo ``kg``."""
+
     unit_weight_kg: str
+    """Waga jednej jednostki w kilogramach."""
+
     purchase_price: str
+    """Cena zakupu jednej jednostki w złotych."""
+
     min_stock: int
+    """Próg alarmowy niskiego stanu."""
 
 
 CATALOG = [
@@ -79,35 +97,42 @@ CATALOG = [
     CatalogItem("MAT-ARCTIC-MX4", "Pasta termoprzewodząca Arctic MX-4 4 g", "Inne", "szt.", "0.010", "19.00", 30),
     CatalogItem("MAT-AIR-DUSTER", "Sprężone powietrze 400 ml", "Inne", "szt.", "0.290", "14.00", 40),
 ]
+"""Katalog produktów. Każda pozycja staje się jednym wierszem tabeli ``products``."""
 
 PURCHASE_PRICES = {item.sku: Decimal(item.purchase_price) for item in CATALOG}
+"""Ceny zakupu z ``CATALOG`` w postaci ``{sku: cena}``."""
 
 
 @dataclass
 class Product:
-    """Jeden wiersz tabeli ``products``.
-
-    Attributes:
-        id: Identyfikator produktu.
-        sku: Unikalny kod magazynowy.
-        name: Nazwa produktu.
-        category: Kategoria towaru.
-        unit: Jednostka miary.
-        unit_weight_kg: Waga jednej jednostki w kilogramach.
-        min_stock: Próg alarmowy niskiego stanu.
-        created_at: Moment dodania produktu do bazy.
-        updated_at: Moment ostatniej edycji karty produktu.
-    """
+    """Jeden wiersz tabeli ``products``."""
 
     id: int
+    """Identyfikator produktu."""
+
     sku: str
+    """Unikalny kod magazynowy."""
+
     name: str
+    """Nazwa produktu."""
+
     category: str
+    """Kategoria towaru."""
+
     unit: str
+    """Jednostka miary."""
+
     unit_weight_kg: Decimal
+    """Waga jednej jednostki w kilogramach."""
+
     min_stock: int
+    """Próg alarmowy niskiego stanu."""
+
     created_at: datetime
+    """Moment dodania produktu do bazy."""
+
     updated_at: datetime
+    """Moment ostatniej edycji karty produktu."""
 
 
 def purchase_price(product: Product) -> Decimal:
@@ -123,26 +148,32 @@ def purchase_price(product: Product) -> Decimal:
 
 
 def generate_products_data(rng: Random, start: date, end: date) -> list[Product]:
-    """Tworzy po jednym produkcie dla każdej pozycji katalogu.
+    """Tworzy po jednym produkcie dla każdej pozycji katalogu ``CATALOG``.
 
-    Większość produktów istnieje już przed początkiem okresu. Około 15% pojawia
-    się w jego trakcie, więc ich pierwsze ruchy magazynowe są późniejsze.
+    Większość produktów powstała przed początkiem okresu, najwyżej
+    ``EXISTING_PRODUCT_MAX_AGE_DAYS`` dni wcześniej. Część określona przez
+    ``NEW_PRODUCT_SHARE`` pojawia się w trakcie okresu, w granicach wyznaczonych
+    przez ``NEW_PRODUCT_DELAY_DAYS`` i ``NEW_PRODUCT_MIN_LIFETIME_DAYS``.
+    Karty części produktów, określonej przez ``EDITED_PRODUCT_SHARE``, były później edytowane.
 
     Args:
         rng: Generator liczb losowych współdzielony przez wszystkie skrypty.
         start: Pierwszy dzień symulowanych ruchów.
-        end: Ostatni dzień symulowanych ruchów.
+        end: Ostatni dzień symulowanych ruchów; co najmniej ``MIN_PERIOD_DAYS`` po ``start``.
 
     Returns:
         Lista produktów z identyfikatorami od 1.
     """
     products = []
+    new_products_from = start + timedelta(days=NEW_PRODUCT_DELAY_DAYS)
+    new_products_to = end - timedelta(days=NEW_PRODUCT_MIN_LIFETIME_DAYS)
+    existing_products_from = start - timedelta(days=EXISTING_PRODUCT_MAX_AGE_DAYS)
 
     for product_id, item in enumerate(CATALOG, start=1):
         if rng.random() < NEW_PRODUCT_SHARE:
-            created_at = _random_moment(rng, start + timedelta(days=14), end - timedelta(days=30))
+            created_at = _random_moment(rng, new_products_from, new_products_to)
         else:
-            created_at = _random_moment(rng, start - timedelta(days=365), start - timedelta(days=1))
+            created_at = _random_moment(rng, existing_products_from, start - timedelta(days=1))
 
         updated_at = created_at
         if rng.random() < EDITED_PRODUCT_SHARE:

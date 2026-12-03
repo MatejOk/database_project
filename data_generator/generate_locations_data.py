@@ -1,7 +1,7 @@
 """Generowanie lokalizacji magazynowych (tabela ``locations``).
 
-Magazyn ma trzy strefy. Każda strefa składa się z regałów, a każdy regał
-z poziomów. Kod lokalizacji ``A-01-03`` oznacza strefę A, regał 1, poziom 3.
+Strefy magazynu opisuje ``ZONES``. Każda strefa składa się z regałów, a każdy
+regał z poziomów. Kod lokalizacji ``A-01-03`` oznacza strefę A, regał 1, poziom 3.
 """
 
 from dataclasses import dataclass
@@ -11,26 +11,30 @@ from random import Random
 from generate_products_data import Product
 
 INACTIVE_LOCATION_SHARE = 0.05
+"""Udział lokalizacji nieaktywnych, które nie biorą udziału w ruchach."""
+
 HEAVY_PRODUCT_KG = Decimal("3")
+"""Produkt o takiej lub większej wadze jednostki trafia do strefy A."""
 
 
 @dataclass
 class Zone:
-    """Układ jednej strefy magazynu.
-
-    Attributes:
-        name: Nazwa strefy zapisywana w kolumnie ``zone``.
-        letter: Litera strefy używana w kodzie lokalizacji.
-        racks: Liczba regałów w strefie.
-        levels: Liczba poziomów w każdym regale.
-        max_weight_kg: Nośność jednej lokalizacji w kilogramach.
-    """
+    """Układ jednej strefy magazynu."""
 
     name: str
+    """Nazwa strefy zapisywana w kolumnie ``zone``."""
+
     letter: str
+    """Litera strefy używana w kodzie lokalizacji."""
+
     racks: int
+    """Liczba regałów w strefie."""
+
     levels: int
+    """Liczba poziomów w każdym regale."""
+
     max_weight_kg: Decimal
+    """Nośność jednej lokalizacji w kilogramach."""
 
 
 ZONES = [
@@ -38,32 +42,34 @@ ZONES = [
     Zone("Strefa B", "B", racks=10, levels=5, max_weight_kg=Decimal("200")),
     Zone("Strefa C", "C", racks=4, levels=3, max_weight_kg=Decimal("800")),
 ]
+"""Strefy magazynu. Każda daje ``racks × levels`` lokalizacji."""
 
 
 @dataclass
 class Location:
-    """Jeden wiersz tabeli ``locations``.
-
-    Attributes:
-        id: Identyfikator lokalizacji.
-        code: Unikalny kod miejsca, np. ``A-01-03``.
-        zone: Nazwa strefy magazynu.
-        max_weight_kg: Maksymalna waga towaru na lokalizacji.
-        is_active: Czy lokalizacja może być używana.
-    """
+    """Jeden wiersz tabeli ``locations``."""
 
     id: int
+    """Identyfikator lokalizacji."""
+
     code: str
+    """Unikalny kod miejsca, np. ``A-01-03``."""
+
     zone: str
+    """Nazwa strefy magazynu."""
+
     max_weight_kg: Decimal
+    """Maksymalna waga towaru na lokalizacji."""
+
     is_active: bool
+    """Czy lokalizacja może być używana."""
 
 
 def zone_for(product: Product) -> str:
     """Zwraca strefę, w której składuje się dany produkt.
 
-    Kable sprzedawane na metry trafiają do strefy C, ciężki towar
-    (od 3 kg za sztukę) do strefy A, a cała reszta do strefy B.
+    Kable sprzedawane na metry trafiają do strefy C, produkty o wadze jednostki
+    co najmniej ``HEAVY_PRODUCT_KG`` do strefy A, a cała reszta do strefy B.
 
     Args:
         product: Produkt, dla którego szukamy strefy.
@@ -83,7 +89,7 @@ def zone_for(product: Product) -> str:
 def generate_locations_data(rng: Random) -> list[Location]:
     """Tworzy lokalizacje dla wszystkich regałów i poziomów z ``ZONES``.
 
-    Około 5% lokalizacji jest nieaktywnych i nie bierze udziału w ruchach.
+    Część lokalizacji, określona przez ``INACTIVE_LOCATION_SHARE``, jest nieaktywna.
 
     Args:
         rng: Generator liczb losowych współdzielony przez wszystkie skrypty.

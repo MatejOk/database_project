@@ -11,46 +11,66 @@ from random import Random
 
 from faker import Faker
 
+SUPPLIER_SHARE = 0.2
+"""Udział dostawców wśród wszystkich kontrahentów."""
+
+BOTH_SHARE = 0.1
+"""Udział firm typu ``BOTH``, które są jednocześnie dostawcami i klientami."""
+
 PRIVATE_CLIENT_SHARE = 0.2
+"""Udział osób prywatnych bez numeru NIP wśród klientów."""
+
+MIN_SUPPLIERS = 2
+"""Najmniejsza liczba dostawców, niezależnie od ``SUPPLIER_SHARE``."""
+
+MIN_CLIENTS = 2
+"""Najmniejsza liczba klientów."""
+
+MIN_CONTRACTORS = MIN_SUPPLIERS + MIN_CLIENTS
+"""Najmniejsza dopuszczalna liczba kontrahentów."""
 
 COMPANY_NAMES = {
     "SUPPLIER": ["{} Dystrybucja Sp. z o.o.", "Hurtownia Elektroniczna {}", "{} Electronics S.A."],
     "CLIENT": ["{} Software Sp. z o.o.", "Serwis Komputerowy {}", "Biuro Rachunkowe {}", "{} Logistyka Sp. z o.o."],
     "BOTH": ["{} Systemy IT Sp. z o.o.", "{} Technologie S.A."],
 }
+"""Wzorce nazw firm dla każdego typu kontrahenta; ``{}`` zastępowane jest nazwiskiem."""
 
 MAILBOXES = {"SUPPLIER": "sprzedaz", "CLIENT": "biuro", "BOTH": "kontakt"}
+"""Nazwa skrzynki w adresie e-mail firmy dla każdego typu kontrahenta."""
 
 
 @dataclass
 class Contractor:
-    """Jeden wiersz tabeli ``contractors``.
-
-    Attributes:
-        id: Identyfikator kontrahenta.
-        name: Nazwa firmy albo imię i nazwisko osoby prywatnej.
-        tax_id: Numer NIP; ``None`` dla osoby prywatnej.
-        contractor_type: ``SUPPLIER``, ``CLIENT`` albo ``BOTH``.
-        email: Adres e-mail kontrahenta.
-    """
+    """Jeden wiersz tabeli ``contractors``."""
 
     id: int
+    """Identyfikator kontrahenta."""
+
     name: str
+    """Nazwa firmy albo imię i nazwisko osoby prywatnej."""
+
     tax_id: str | None
+    """Numer NIP; ``None`` dla osoby prywatnej."""
+
     contractor_type: str
+    """``SUPPLIER``, ``CLIENT`` albo ``BOTH``."""
+
     email: str
+    """Adres e-mail kontrahenta."""
 
 
 def generate_contractors_data(rng: Random, count: int) -> list[Contractor]:
     """Tworzy dostawców, klientów i firmy, które są jednym i drugim.
 
-    Około 20% dostawców, 10% firm typu ``BOTH`` i 70% klientów, przy czym zawsze
-    są co najmniej dwaj dostawcy i dwaj klienci. Co piąty klient to osoba
-    prywatna bez numeru NIP.
+    Liczbę dostawców wyznacza ``SUPPLIER_SHARE``, ale nigdy nie jest mniejsza
+    niż ``MIN_SUPPLIERS``. Liczbę firm typu ``BOTH`` wyznacza ``BOTH_SHARE``,
+    a pozostali kontrahenci to klienci. Część klientów, określona przez
+    ``PRIVATE_CLIENT_SHARE``, to osoby prywatne bez numeru NIP.
 
     Args:
         rng: Generator liczb losowych współdzielony przez wszystkie skrypty.
-        count: Liczba kontrahentów, co najmniej 4.
+        count: Liczba kontrahentów, co najmniej ``MIN_CONTRACTORS``.
 
     Returns:
         Lista kontrahentów z identyfikatorami od 1.
@@ -58,8 +78,8 @@ def generate_contractors_data(rng: Random, count: int) -> list[Contractor]:
     fake = Faker("pl_PL")
     fake.seed_instance(rng.randrange(2**32))
 
-    suppliers = max(2, count // 5)
-    both = count // 10
+    suppliers = max(MIN_SUPPLIERS, int(count * SUPPLIER_SHARE))
+    both = int(count * BOTH_SHARE)
     types = ["SUPPLIER"] * suppliers + ["BOTH"] * both + ["CLIENT"] * (count - suppliers - both)
     rng.shuffle(types)
 

@@ -14,18 +14,18 @@ from decimal import Decimal
 from pathlib import Path
 from random import Random
 
-from generate_contractors_data import generate_contractors_data
+from generate_contractors_data import MIN_CONTRACTORS, generate_contractors_data
 from generate_locations_data import generate_locations_data
-from generate_products_data import generate_products_data
+from generate_products_data import MIN_PERIOD_DAYS, generate_products_data
 from generate_stock_levels_data import generate_stock_levels_data
 from generate_stock_movements_data import generate_stock_movements_data
-
-MIN_DAYS = 60
-MIN_CONTRACTORS = 4
 
 
 def parse_args() -> argparse.Namespace:
     """Wczytuje i sprawdza parametry podane w linii poleceń.
+
+    Okres musi mieć co najmniej ``generate_products_data.MIN_PERIOD_DAYS`` dni,
+    a kontrahentów musi być co najmniej ``generate_contractors_data.MIN_CONTRACTORS``.
 
     Returns:
         Parametry: ``seed``, ``start``, ``end``, ``contractors``, ``docs_per_day`` i ``output``.
@@ -39,8 +39,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output", type=Path, default=Path(__file__).parent / "output" / "seed.sql")
     args = parser.parse_args()
 
-    if (args.end - args.start).days < MIN_DAYS:
-        parser.error(f"okres musi mieć co najmniej {MIN_DAYS} dni")
+    if (args.end - args.start).days < MIN_PERIOD_DAYS:
+        parser.error(f"okres musi mieć co najmniej {MIN_PERIOD_DAYS} dni")
     if args.contractors < MIN_CONTRACTORS:
         parser.error(f"--contractors musi wynosić co najmniej {MIN_CONTRACTORS}")
     if args.docs_per_day <= 0:

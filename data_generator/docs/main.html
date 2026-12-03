@@ -33,12 +33,6 @@
             <h2>API Documentation</h2>
                 <ul class="memberlist">
             <li>
-                    <a class="variable" href="#MIN_DAYS">MIN_DAYS</a>
-            </li>
-            <li>
-                    <a class="variable" href="#MIN_CONTRACTORS">MIN_CONTRACTORS</a>
-            </li>
-            <li>
                     <a class="function" href="#parse_args">parse_args</a>
             </li>
             <li>
@@ -99,18 +93,18 @@ python main.py --seed 7 --docs-per-day 10 --output output/seed.sql
 </span><span id="L-14"><a href="#L-14"><span class="linenos"> 14</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 </span><span id="L-15"><a href="#L-15"><span class="linenos"> 15</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">random</span><span class="w"> </span><span class="kn">import</span> <span class="n">Random</span>
 </span><span id="L-16"><a href="#L-16"><span class="linenos"> 16</span></a>
-</span><span id="L-17"><a href="#L-17"><span class="linenos"> 17</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">generate_contractors_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_contractors_data</span>
+</span><span id="L-17"><a href="#L-17"><span class="linenos"> 17</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">generate_contractors_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIN_CONTRACTORS</span><span class="p">,</span> <span class="n">generate_contractors_data</span>
 </span><span id="L-18"><a href="#L-18"><span class="linenos"> 18</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">generate_locations_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_locations_data</span>
-</span><span id="L-19"><a href="#L-19"><span class="linenos"> 19</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">generate_products_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_products_data</span>
+</span><span id="L-19"><a href="#L-19"><span class="linenos"> 19</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">generate_products_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIN_PERIOD_DAYS</span><span class="p">,</span> <span class="n">generate_products_data</span>
 </span><span id="L-20"><a href="#L-20"><span class="linenos"> 20</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">generate_stock_levels_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_stock_levels_data</span>
 </span><span id="L-21"><a href="#L-21"><span class="linenos"> 21</span></a><span class="kn">from</span><span class="w"> </span><span class="nn">generate_stock_movements_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_stock_movements_data</span>
 </span><span id="L-22"><a href="#L-22"><span class="linenos"> 22</span></a>
-</span><span id="L-23"><a href="#L-23"><span class="linenos"> 23</span></a><span class="n">MIN_DAYS</span> <span class="o">=</span> <span class="mi">60</span>
-</span><span id="L-24"><a href="#L-24"><span class="linenos"> 24</span></a><span class="n">MIN_CONTRACTORS</span> <span class="o">=</span> <span class="mi">4</span>
-</span><span id="L-25"><a href="#L-25"><span class="linenos"> 25</span></a>
+</span><span id="L-23"><a href="#L-23"><span class="linenos"> 23</span></a>
+</span><span id="L-24"><a href="#L-24"><span class="linenos"> 24</span></a><span class="k">def</span><span class="w"> </span><span class="nf">parse_args</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">:</span>
+</span><span id="L-25"><a href="#L-25"><span class="linenos"> 25</span></a><span class="w">    </span><span class="sd">"""Wczytuje i sprawdza parametry podane w linii poleceń.</span>
 </span><span id="L-26"><a href="#L-26"><span class="linenos"> 26</span></a>
-</span><span id="L-27"><a href="#L-27"><span class="linenos"> 27</span></a><span class="k">def</span><span class="w"> </span><span class="nf">parse_args</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">:</span>
-</span><span id="L-28"><a href="#L-28"><span class="linenos"> 28</span></a><span class="w">    </span><span class="sd">"""Wczytuje i sprawdza parametry podane w linii poleceń.</span>
+</span><span id="L-27"><a href="#L-27"><span class="linenos"> 27</span></a><span class="sd">    Okres musi mieć co najmniej ``generate_products_data.MIN_PERIOD_DAYS`` dni,</span>
+</span><span id="L-28"><a href="#L-28"><span class="linenos"> 28</span></a><span class="sd">    a kontrahentów musi być co najmniej ``generate_contractors_data.MIN_CONTRACTORS``.</span>
 </span><span id="L-29"><a href="#L-29"><span class="linenos"> 29</span></a>
 </span><span id="L-30"><a href="#L-30"><span class="linenos"> 30</span></a><span class="sd">    Returns:</span>
 </span><span id="L-31"><a href="#L-31"><span class="linenos"> 31</span></a><span class="sd">        Parametry: ``seed``, ``start``, ``end``, ``contractors``, ``docs_per_day`` i ``output``.</span>
@@ -124,8 +118,8 @@ python main.py --seed 7 --docs-per-day 10 --output output/seed.sql
 </span><span id="L-39"><a href="#L-39"><span class="linenos"> 39</span></a>    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--output"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"output"</span> <span class="o">/</span> <span class="s2">"seed.sql"</span><span class="p">)</span>
 </span><span id="L-40"><a href="#L-40"><span class="linenos"> 40</span></a>    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
 </span><span id="L-41"><a href="#L-41"><span class="linenos"> 41</span></a>
-</span><span id="L-42"><a href="#L-42"><span class="linenos"> 42</span></a>    <span class="k">if</span> <span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">end</span> <span class="o">-</span> <span class="n">args</span><span class="o">.</span><span class="n">start</span><span class="p">)</span><span class="o">.</span><span class="n">days</span> <span class="o">&lt;</span> <span class="n">MIN_DAYS</span><span class="p">:</span>
-</span><span id="L-43"><a href="#L-43"><span class="linenos"> 43</span></a>        <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"okres musi mieć co najmniej </span><span class="si">{</span><span class="n">MIN_DAYS</span><span class="si">}</span><span class="s2"> dni"</span><span class="p">)</span>
+</span><span id="L-42"><a href="#L-42"><span class="linenos"> 42</span></a>    <span class="k">if</span> <span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">end</span> <span class="o">-</span> <span class="n">args</span><span class="o">.</span><span class="n">start</span><span class="p">)</span><span class="o">.</span><span class="n">days</span> <span class="o">&lt;</span> <span class="n">MIN_PERIOD_DAYS</span><span class="p">:</span>
+</span><span id="L-43"><a href="#L-43"><span class="linenos"> 43</span></a>        <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"okres musi mieć co najmniej </span><span class="si">{</span><span class="n">MIN_PERIOD_DAYS</span><span class="si">}</span><span class="s2"> dni"</span><span class="p">)</span>
 </span><span id="L-44"><a href="#L-44"><span class="linenos"> 44</span></a>    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">contractors</span> <span class="o">&lt;</span> <span class="n">MIN_CONTRACTORS</span><span class="p">:</span>
 </span><span id="L-45"><a href="#L-45"><span class="linenos"> 45</span></a>        <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"--contractors musi wynosić co najmniej </span><span class="si">{</span><span class="n">MIN_CONTRACTORS</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span><span id="L-46"><a href="#L-46"><span class="linenos"> 46</span></a>    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">docs_per_day</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
@@ -228,30 +222,6 @@ python main.py --seed 7 --docs-per-day 10 --output output/seed.sql
 
 
             </section>
-                <section id="MIN_DAYS">
-                    <div class="attr variable">
-            <span class="name">MIN_DAYS</span>        =
-<span class="default_value">60</span>
-
-        
-    </div>
-    <a class="headerlink" href="#MIN_DAYS"></a>
-    
-    
-
-                </section>
-                <section id="MIN_CONTRACTORS">
-                    <div class="attr variable">
-            <span class="name">MIN_CONTRACTORS</span>        =
-<span class="default_value">4</span>
-
-        
-    </div>
-    <a class="headerlink" href="#MIN_CONTRACTORS"></a>
-    
-    
-
-                </section>
                 <section id="parse_args">
                             <input id="parse_args-view-source" class="view-source-toggle-state" type="checkbox" aria-hidden="true" tabindex="-1">
 <div class="attr function">
@@ -263,8 +233,11 @@ python main.py --seed 7 --docs-per-day 10 --output output/seed.sql
 
     </div>
     <a class="headerlink" href="#parse_args"></a>
-            <div class="pdoc-code codehilite"><pre><span></span><span id="parse_args-28"><a href="#parse_args-28"><span class="linenos">28</span></a><span class="k">def</span><span class="w"> </span><span class="nf">parse_args</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">:</span>
-</span><span id="parse_args-29"><a href="#parse_args-29"><span class="linenos">29</span></a><span class="w">    </span><span class="sd">"""Wczytuje i sprawdza parametry podane w linii poleceń.</span>
+            <div class="pdoc-code codehilite"><pre><span></span><span id="parse_args-25"><a href="#parse_args-25"><span class="linenos">25</span></a><span class="k">def</span><span class="w"> </span><span class="nf">parse_args</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">:</span>
+</span><span id="parse_args-26"><a href="#parse_args-26"><span class="linenos">26</span></a><span class="w">    </span><span class="sd">"""Wczytuje i sprawdza parametry podane w linii poleceń.</span>
+</span><span id="parse_args-27"><a href="#parse_args-27"><span class="linenos">27</span></a>
+</span><span id="parse_args-28"><a href="#parse_args-28"><span class="linenos">28</span></a><span class="sd">    Okres musi mieć co najmniej ``generate_products_data.MIN_PERIOD_DAYS`` dni,</span>
+</span><span id="parse_args-29"><a href="#parse_args-29"><span class="linenos">29</span></a><span class="sd">    a kontrahentów musi być co najmniej ``generate_contractors_data.MIN_CONTRACTORS``.</span>
 </span><span id="parse_args-30"><a href="#parse_args-30"><span class="linenos">30</span></a>
 </span><span id="parse_args-31"><a href="#parse_args-31"><span class="linenos">31</span></a><span class="sd">    Returns:</span>
 </span><span id="parse_args-32"><a href="#parse_args-32"><span class="linenos">32</span></a><span class="sd">        Parametry: ``seed``, ``start``, ``end``, ``contractors``, ``docs_per_day`` i ``output``.</span>
@@ -278,8 +251,8 @@ python main.py --seed 7 --docs-per-day 10 --output output/seed.sql
 </span><span id="parse_args-40"><a href="#parse_args-40"><span class="linenos">40</span></a>    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--output"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"output"</span> <span class="o">/</span> <span class="s2">"seed.sql"</span><span class="p">)</span>
 </span><span id="parse_args-41"><a href="#parse_args-41"><span class="linenos">41</span></a>    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
 </span><span id="parse_args-42"><a href="#parse_args-42"><span class="linenos">42</span></a>
-</span><span id="parse_args-43"><a href="#parse_args-43"><span class="linenos">43</span></a>    <span class="k">if</span> <span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">end</span> <span class="o">-</span> <span class="n">args</span><span class="o">.</span><span class="n">start</span><span class="p">)</span><span class="o">.</span><span class="n">days</span> <span class="o">&lt;</span> <span class="n">MIN_DAYS</span><span class="p">:</span>
-</span><span id="parse_args-44"><a href="#parse_args-44"><span class="linenos">44</span></a>        <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"okres musi mieć co najmniej </span><span class="si">{</span><span class="n">MIN_DAYS</span><span class="si">}</span><span class="s2"> dni"</span><span class="p">)</span>
+</span><span id="parse_args-43"><a href="#parse_args-43"><span class="linenos">43</span></a>    <span class="k">if</span> <span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">end</span> <span class="o">-</span> <span class="n">args</span><span class="o">.</span><span class="n">start</span><span class="p">)</span><span class="o">.</span><span class="n">days</span> <span class="o">&lt;</span> <span class="n">MIN_PERIOD_DAYS</span><span class="p">:</span>
+</span><span id="parse_args-44"><a href="#parse_args-44"><span class="linenos">44</span></a>        <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"okres musi mieć co najmniej </span><span class="si">{</span><span class="n">MIN_PERIOD_DAYS</span><span class="si">}</span><span class="s2"> dni"</span><span class="p">)</span>
 </span><span id="parse_args-45"><a href="#parse_args-45"><span class="linenos">45</span></a>    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">contractors</span> <span class="o">&lt;</span> <span class="n">MIN_CONTRACTORS</span><span class="p">:</span>
 </span><span id="parse_args-46"><a href="#parse_args-46"><span class="linenos">46</span></a>        <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"--contractors musi wynosić co najmniej </span><span class="si">{</span><span class="n">MIN_CONTRACTORS</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span><span id="parse_args-47"><a href="#parse_args-47"><span class="linenos">47</span></a>    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">docs_per_day</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
@@ -290,6 +263,9 @@ python main.py --seed 7 --docs-per-day 10 --output output/seed.sql
 
 
             <div class="docstring"><p>Wczytuje i sprawdza parametry podane w linii poleceń.</p>
+
+<p>Okres musi mieć co najmniej <code><a href="generate_products_data.html#MIN_PERIOD_DAYS">generate_products_data.MIN_PERIOD_DAYS</a></code> dni,
+a kontrahentów musi być co najmniej <code><a href="generate_contractors_data.html#MIN_CONTRACTORS">generate_contractors_data.MIN_CONTRACTORS</a></code>.</p>
 
 <h6 id="returns">Returns:</h6>
 
