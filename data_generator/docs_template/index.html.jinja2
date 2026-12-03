@@ -1,0 +1,36 @@
+{% extends "default/index.html.jinja2" %}
+
+{% set description %}
+# Generator danych testowych
+
+Dokumentacja opisuje generator danych testowych dla bazy magazynowej.
+
+Założenie jest proste: istnieje jeden główny plik [`main.py`](main.html), który uruchamia
+wszystkie skrypty w kolejności zgodnej z kluczami obcymi i zapisuje wynik do `output/seed.sql`.
+
+## Ogólna koncepcja
+
+1. Tworzymy kolekcje z niezależnymi od siebie danymi: produkty, lokalizacje i kontrahentów
+   ([`generate_products_data`](generate_products_data.html),
+   [`generate_locations_data`](generate_locations_data.html),
+   [`generate_contractors_data`](generate_contractors_data.html)).
+2. Zakładamy, że początkowo magazyn jest pusty. Tworzymy oś czasu z dni roboczych i na tej osi
+   losujemy ruchy produktów: przyjęcia (PZ), wydania (WZ) i zmiany lokalizacji (MM)
+   ([`generate_stock_movements_data`](generate_stock_movements_data.html)).
+3. Na podstawie ruchów wyliczamy końcowe stany magazynowe `stock_levels`
+   ([`generate_stock_levels_data`](generate_stock_levels_data.html)).
+{% endset %}
+
+{% block content %}
+    <header class="pdoc">
+        {% if search %}
+            <input type="search" placeholder="Szukaj w dokumentacji..." aria-label="search box">
+        {% endif %}
+    </header>
+    <main class="pdoc">
+        {{ description | to_html | safe }}
+    </main>
+    {% if search %}
+        {% include "search.html.jinja2" %}
+    {% endif %}
+{% endblock %}

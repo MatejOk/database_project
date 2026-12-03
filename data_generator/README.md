@@ -64,8 +64,10 @@ Jak wygenerować dokumentację:
 ```bash
 cd ~/Downloads/studia/semestr3/bazyDanych/projekt/database_project/data_generator
 source .venv/bin/activate
-pdoc --docformat google -o docs ./main.py ./generate_*.py
+pdoc --docformat google -t docs_template -o docs ./main.py ./generate_*.py
 ```
+
+Opis na stronie głównej dokumentacji znajduje się w pliku `docs_template/index.html.jinja2`.
 
 Jak odpalić dokumentację lokalnie:
 
