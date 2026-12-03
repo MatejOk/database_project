@@ -39,12 +39,34 @@ Te same pliki można też otworzyć w zakładce „Execute SQL” programu DB Br
 
 ## Skrypty
 
-| plik                               | zadanie                                                                       |
-| ---------------------------------- | ----------------------------------------------------------------------------- |
+| plik                               | zadanie                                                                        |
+| ---------------------------------- | ------------------------------------------------------------------------------ |
 | `main.py`                          | wczytuje parametry, uruchamia generatory po kolei i zapisuje `output/seed.sql` |
-| `generate_products_data.py`        | katalog 40 produktów i daty ich utworzenia                                    |
-| `generate_locations_data.py`       | lokalizacje w trzech strefach i wybór strefy dla produktu                     |
+| `generate_products_data.py`        | katalog 40 produktów i daty ich utworzenia                                     |
+| `generate_locations_data.py`       | lokalizacje w trzech strefach i wybór strefy dla produktu                      |
 | `generate_contractors_data.py`     | dostawcy, klienci i osoby prywatne z biblioteki Faker                          |
-| `generate_stock_movements_data.py` | symulacja dni roboczych, która tworzy dokumenty PZ, WZ i MM                   |
-| `generate_stock_levels_data.py`    | stany magazynowe policzone z sumy ruchów                                      |
-| `verify.sql`                       | zapytania sprawdzające spójność danych w bazie                                |
+| `generate_stock_movements_data.py` | symulacja dni roboczych, która tworzy dokumenty PZ, WZ i MM                    |
+| `generate_stock_levels_data.py`    | stany magazynowe policzone z sumy ruchów                                       |
+| `verify.sql`                       | zapytania sprawdzające spójność danych w bazie                                 |
+
+Jak przygotować środowisko:
+
+```bash
+cd ~/Downloads/studia/semestr3/bazyDanych/projekt/database_project/data_generator
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt pdoc
+```
+
+Jak wygenerować dokumentację:
+
+```bash
+cd ~/Downloads/studia/semestr3/bazyDanych/projekt/database_project/data_generator
+source .venv/bin/activate
+pdoc --docformat google -o docs ./main.py ./generate_*.py
+```
+
+Jak odpalić dokumentację lokalnie:
+
+Wystarczy otworzyć plik `docs/index.html`.
