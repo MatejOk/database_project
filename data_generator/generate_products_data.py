@@ -11,6 +11,11 @@ from decimal import Decimal
 from random import Random
 from typing import NamedTuple
 
+import holidays
+
+POLISH_HOLIDAYS = holidays.country_holidays("PL")
+"""Polskie dni świąteczne, w które firma i magazyn nie pracują."""
+
 EXISTING_PRODUCT_MAX_AGE_DAYS = 365
 """Produkty istniejące przed początkiem okresu powstały najwyżej tyle dni wcześniej."""
 
@@ -23,8 +28,12 @@ NEW_PRODUCT_DELAY_DAYS = 14
 NEW_PRODUCT_MIN_LIFETIME_DAYS = 30
 """Nowy produkt pojawia się najpóźniej tyle dni przed końcem okresu, żeby zdążył mieć ruchy."""
 
-MIN_PERIOD_DAYS = NEW_PRODUCT_DELAY_DAYS + NEW_PRODUCT_MIN_LIFETIME_DAYS
-"""Najkrótszy okres, w którym zmieszczą się daty utworzenia nowych produktów."""
+MIN_PERIOD_DAYS = NEW_PRODUCT_DELAY_DAYS + NEW_PRODUCT_MIN_LIFETIME_DAYS + 7
+"""Najkrótszy okres symulacji.
+
+Nowe produkty dostają co najmniej tydzień na pojawienie się, bo w każdym
+tygodniu jest dzień roboczy.
+"""
 
 EDITED_PRODUCT_SHARE = 0.3
 """Udział produktów, których karta była edytowana po utworzeniu."""
@@ -194,7 +203,23 @@ def generate_products_data(rng: Random, start: date, end: date) -> list[Product]
     return products
 
 
+def working_days(start: date, end: date) -> list[date]:
+    """Zwraca dni od poniedziałku do piątku z pominięciem ``POLISH_HOLIDAYS``.
+
+    Args:
+        start: Pierwszy dzień zakresu.
+        end: Ostatni dzień zakresu.
+
+    Returns:
+        Dni robocze w kolejności chronologicznej.
+    """
+    all_days = [start + timedelta(days=offset) for offset in range((end - start).days + 1)]
+
+    return [day for day in all_days if day.weekday() < 5 and day not in POLISH_HOLIDAYS]
+
+
 def _random_moment(rng: Random, first_day: date, last_day: date) -> datetime:
-    """Losuje moment w godzinach pracy biura między podanymi dniami."""
-    day = first_day + timedelta(days=rng.randint(0, (last_day - first_day).days))
+    """Losuje moment w godzinach pracy biura w jednym z dni roboczych między podanymi dniami."""
+    day = rng.choice(working_days(first_day, last_day))
+
     return datetime.combine(day, time(rng.randint(8, 15), rng.randint(0, 59)))

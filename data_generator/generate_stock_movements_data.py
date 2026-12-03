@@ -9,6 +9,14 @@ Typy dokumentów:
 - ``PZ`` – przyjęcie od dostawcy; ``from_location_id`` jest pusty.
 - ``WZ`` – wydanie klientowi; ``to_location_id`` jest pusty.
 - ``MM`` – przesunięcie między lokalizacjami; bez kontrahenta i ceny.
+
+Najważniejsze założenia symulacji:
+
+- Dostawca dostarcza tylko produkty ze swoich kategorii, a firma typu ``BOTH``
+  nie kupuje kategorii, które sama dostarcza.
+- Każda firma ma stały rabat. Osoby prywatne kupują rzadko, po jednej sztuce i bez rabatu.
+- Każda dostawa trafia na wolne miejsce w strefie produktu, więc z czasem produkt
+  leży w kilku miejscach. Dokument MM dosuwa wtedy najmniejszą partię do pozostałych.
 """
 
 import math
@@ -18,11 +26,9 @@ from decimal import Decimal
 from random import Random
 from typing import NamedTuple
 
-import holidays
-
 from generate_contractors_data import Contractor
 from generate_locations_data import Location, zone_for
-from generate_products_data import Product, purchase_price
+from generate_products_data import Product, purchase_price, working_days
 
 DOCUMENT_TYPES = ["PZ", "WZ", "MM"]
 """Typy dokumentów: przyjęcie, wydanie i przesunięcie."""
@@ -33,17 +39,27 @@ DOCUMENT_TYPE_WEIGHTS = [12, 73, 15]
 DAILY_DOCUMENTS_SPREAD = 0.3
 """Odchylenie standardowe dziennej liczby dokumentów jako ułamek średniej."""
 
+MIN_DOCS_PER_DAY = 1
+"""Najmniejsza średnia liczba dokumentów dziennie.
+
+Przy mniejszej średniej losowanie dziennej liczby dokumentów, ucięte na zerze,
+daje dużo mniej dokumentów, niż zamówiono.
+"""
+
+MAX_DOCS_PER_DAY = 40
+"""Największa średnia liczba dokumentów dziennie.
+
+Numer dokumentu ma trzy cyfry, więc w miesiącu mieści się 999 dokumentów jednego typu.
+"""
+
 WORKDAY_START = time(7, 0)
 """Godzina, od której powstają dokumenty."""
 
 WORKDAY_END = time(16, 0)
 """Godzina, do której powstają dokumenty."""
 
-POLISH_HOLIDAYS = holidays.country_holidays("PL")
-"""Polskie dni świąteczne, w które magazyn nie pracuje."""
-
-OPENING_DOCUMENT_SIZE = 8
-"""Liczba produktów na jednym dokumencie PZ bilansu otwarcia."""
+FIRST_DELIVERY_SIZE = 8
+"""Największa liczba produktów na jednym dokumencie PZ pierwszego dnia."""
 
 RESTOCK_LINES = (3, 10)
 """Najmniejsza i największa liczba produktów na zwykłym dokumencie PZ."""
@@ -64,10 +80,19 @@ ISSUE_LINES = (1, 5)
 """Najmniejsza i największa liczba produktów na dokumencie WZ."""
 
 ORDER_SIZE_FACTOR = (0.05, 0.3)
-"""Zakres wielkości zamówienia klienta jako ułamek ``min_stock`` produktu."""
+"""Zakres wielkości zamówienia firmy jako ułamek ``min_stock`` produktu."""
 
 CLIENT_DISCOUNTS_PERCENT = [0, 0, 3, 5, 8]
-"""Rabaty w procentach losowane dla dokumentu WZ; wartość powtórzona jest losowana częściej."""
+"""Rabaty w procentach. Każda firma dostaje na stałe jeden z nich; wartość powtórzona wypada częściej."""
+
+PRIVATE_CLIENT_ACTIVITY = 0.1
+"""Mnożnik wagi losowania osoby prywatnej; kupuje dużo rzadziej niż firma."""
+
+PRIVATE_ISSUE_LINES = (1, 2)
+"""Najmniejsza i największa liczba produktów na dokumencie WZ osoby prywatnej.
+
+Osoba prywatna kupuje po jednej sztuce i tylko produkty sprzedawane na sztuki.
+"""
 
 TRANSFER_LINES = (1, 3)
 """Najmniejsza i największa liczba produktów na dokumencie MM."""
@@ -178,8 +203,9 @@ class Warehouse:
     def receive(self, product: Product, quantity: int, rng: Random) -> list[tuple[int, int]]:
         """Rozkłada przyjmowany towar na lokalizacje ze strefy produktu.
 
-        Najpierw wypełnia lokalizacje, na których produkt już leży, potem
-        pozostałe lokalizacje strefy w losowej kolejności.
+        Lokalizacje są wypełniane w losowej kolejności, tak jak paleta z nowej
+        dostawy trafia na pierwsze wolne miejsce. Dlatego produkt z czasem leży
+        w kilku miejscach, które scala potem ``transfer``.
 
         Args:
             product: Przyjmowany produkt.
@@ -190,11 +216,10 @@ class Warehouse:
             Lista par ``(id lokalizacji, ilość)``. Suma ilości może być mniejsza
             od zamówionej, jeśli w strefie zabraknie miejsca.
         """
-        holding = list(self.places(product))
-        others = [location_id for location_id in self._zone_locations(product) if location_id not in holding]
-        rng.shuffle(others)
+        targets = self._zone_locations(product)
+        rng.shuffle(targets)
 
-        parts = self._split_by_free_space(product, quantity, holding + others)
+        parts = self._split_by_free_space(product, quantity, targets)
 
         for location_id, portion in parts:
             self._change(product, location_id, portion)
@@ -224,33 +249,24 @@ class Warehouse:
 
         return parts
 
-    def transfer(self, product: Product, rng: Random) -> tuple[int, list[tuple[int, int]]]:
-        """Przenosi towar między lokalizacjami jednej strefy.
+    def transfer(self, product: Product) -> tuple[int, list[tuple[int, int]]]:
+        """Scala produkt: przenosi jego najmniejszą partię do pozostałych miejsc.
 
-        Jeśli produkt leży w kilku miejscach, najmniejsza partia trafia do
-        pozostałych (scalanie). Jeśli leży w jednym miejscu, połowa zapasu
-        trafia na inną lokalizację strefy.
+        Najpierw zapełniane jest miejsce z największą partią. Jeśli w pozostałych
+        miejscach zabraknie nośności, część partii zostaje na swoim miejscu.
 
         Args:
-            product: Przenoszony produkt; musi leżeć w magazynie.
-            rng: Generator liczb losowych.
+            product: Przenoszony produkt; musi leżeć w co najmniej dwóch miejscach.
 
         Returns:
             Para ``(id lokalizacji źródłowej, lista par (id lokalizacji docelowej, ilość))``.
         """
         places = self.places(product)
         source = min(places, key=places.get)
+        targets = [location_id for location_id in places if location_id != source]
+        targets.sort(key=places.get, reverse=True)
 
-        if len(places) > 1:
-            quantity = places[source]
-            targets = [location_id for location_id in places if location_id != source]
-            targets.sort(key=places.get, reverse=True)
-        else:
-            quantity = places[source] // 2
-            targets = [location_id for location_id in self._zone_locations(product) if location_id != source]
-            rng.shuffle(targets)
-
-        parts = self._split_by_free_space(product, quantity, targets)
+        parts = self._split_by_free_space(product, places[source], targets)
 
         for target, portion in parts:
             self._change(product, source, -portion)
@@ -321,11 +337,22 @@ class MovementSimulation:
         self.suppliers = [c for c in contractors if c.contractor_type in ("SUPPLIER", "BOTH")]
         """Kontrahenci, od których można przyjąć towar."""
 
+        self.supplied_categories = _assign_categories(rng, self.suppliers, sorted({p.category for p in products}))
+        """Kategorie produktów, które dostarcza każdy dostawca: ``{id dostawcy: zbiór kategorii}``."""
+
         self.clients = [c for c in contractors if c.contractor_type in ("CLIENT", "BOTH")]
         """Kontrahenci, którym można wydać towar."""
 
-        self.client_weights = [rng.uniform(0.1, 1.0) ** 2 for _ in self.clients]
-        """Wagi losowania klientów; część klientów kupuje dużo częściej niż pozostali."""
+        self.client_weights: list[float] = []
+        """Wagi losowania klientów; część firm kupuje dużo częściej niż pozostałe."""
+
+        self.client_discounts: dict[int, int] = {}
+        """Stały rabat każdego klienta w procentach: ``{id klienta: rabat}``."""
+
+        for client in self.clients:
+            private = client.tax_id is None
+            self.client_weights.append(rng.uniform(0.1, 1.0) ** 2 * (PRIVATE_CLIENT_ACTIVITY if private else 1))
+            self.client_discounts[client.id] = 0 if private else rng.choice(CLIENT_DISCOUNTS_PERCENT)
 
         self.sale_prices = {p.id: _vary_price(rng, purchase_price(p), SALE_MARGIN) for p in products}
         """Stała cena sprzedaży każdego produktu: cena katalogowa razy mnożnik z ``SALE_MARGIN``."""
@@ -339,7 +366,7 @@ class MovementSimulation:
     def run(self, days: list[date], docs_per_day: float) -> list[StockMovement]:
         """Przeprowadza symulację dla podanych dni roboczych.
 
-        Pierwszego dnia powstaje bilans otwarcia. Każdego kolejnego dnia powstaje
+        Pierwszego dnia pusty magazyn dostaje pierwsze dostawy. Każdego kolejnego dnia powstaje
         losowa liczba dokumentów (średnio ``docs_per_day``, z rozrzutem
         ``DAILY_DOCUMENTS_SPREAD``), a typ każdego z nich jest losowany według
         ``DOCUMENT_TYPE_WEIGHTS``.
@@ -352,7 +379,7 @@ class MovementSimulation:
             Wszystkie ruchy w kolejności chronologicznej.
         """
         first_day, *other_days = days
-        self.opening_balance(first_day)
+        self.first_deliveries(first_day)
 
         for day in other_days:
             count = max(0, round(self.rng.gauss(docs_per_day, docs_per_day * DAILY_DOCUMENTS_SPREAD)))
@@ -369,39 +396,50 @@ class MovementSimulation:
 
         return self.movements
 
-    def opening_balance(self, day: date) -> None:
-        """Przyjmuje na stan wszystkie istniejące produkty kilkoma dokumentami PZ.
+    def first_deliveries(self, day: date) -> None:
+        """Zatowarowuje pusty magazyn wszystkimi istniejącymi produktami.
 
-        Na jednym dokumencie jest najwyżej ``OPENING_DOCUMENT_SIZE`` produktów.
+        Produkty każdej kategorii przychodzą od dostawców tej kategorii, najwyżej
+        ``FIRST_DELIVERY_SIZE`` produktów na jednym dokumencie PZ.
 
         Args:
             day: Pierwszy dzień symulacji.
         """
         products = self.available_products(datetime.combine(day, time(0, 0)))
-        self.rng.shuffle(products)
+        batches = []
 
-        batches = [products[i:i + OPENING_DOCUMENT_SIZE] for i in range(0, len(products), OPENING_DOCUMENT_SIZE)]
+        for category in sorted({p.category for p in products}):
+            in_category = [p for p in products if p.category == category]
+            batches += [in_category[i:i + FIRST_DELIVERY_SIZE] for i in range(0, len(in_category), FIRST_DELIVERY_SIZE)]
+
+        self.rng.shuffle(batches)
         moments = _random_moments(self.rng, day, len(batches))
 
         for moment, batch in zip(moments, batches):
-            self.receive(moment, batch)
+            self.receive(moment, self.supplier_for(batch[0].category), batch)
 
     def restock(self, moment: datetime) -> None:
-        """Zamawia produkty, których stan spadł poniżej ``min_stock``.
+        """Zamawia u jednego dostawcy produkty, których stan spadł poniżej ``min_stock``.
 
-        Na jeden dokument trafia liczba produktów z zakresu ``RESTOCK_LINES``,
-        zaczynając od produktów z największym niedoborem.
+        Dostawca jest losowany spośród dostawców kategorii produktu z największym
+        niedoborem. Na dokument trafiają tylko produkty z jego kategorii, najwyżej
+        tyle, ile wylosowano z zakresu ``RESTOCK_LINES``.
 
         Args:
             moment: Moment wystawienia dokumentu PZ.
         """
         missing = [p for p in self.available_products(moment) if self.warehouse.total(p) < p.min_stock]
+        if not missing:
+            return
+
         missing.sort(key=lambda p: self.warehouse.total(p) / p.min_stock)
+        supplier = self.supplier_for(missing[0].category)
+        offer = [p for p in missing if p.category in self.supplied_categories[supplier.id]]
 
-        self.receive(moment, missing[:self.rng.randint(*RESTOCK_LINES)])
+        self.receive(moment, supplier, offer[:self.rng.randint(*RESTOCK_LINES)])
 
-    def receive(self, moment: datetime, products: list[Product]) -> None:
-        """Tworzy dokument PZ od losowego dostawcy.
+    def receive(self, moment: datetime, supplier: Contractor, products: list[Product]) -> None:
+        """Tworzy dokument PZ od podanego dostawcy.
 
         Stan każdego produktu jest uzupełniany do poziomu ``min_stock`` razy
         mnożnik z ``TARGET_STOCK_FACTOR``, a ilość zaokrąglana w górę według
@@ -410,9 +448,9 @@ class MovementSimulation:
 
         Args:
             moment: Moment wystawienia dokumentu.
+            supplier: Dostawca towaru.
             products: Produkty do przyjęcia.
         """
-        supplier = self.rng.choice(self.suppliers)
         lines = []
 
         for product in products:
@@ -428,24 +466,31 @@ class MovementSimulation:
     def sell(self, moment: datetime) -> None:
         """Tworzy dokument WZ: wydanie produktów jednemu klientowi.
 
-        Liczba produktów pochodzi z zakresu ``ISSUE_LINES``. Zamawiana ilość to
-        ``min_stock`` razy mnożnik z ``ORDER_SIZE_FACTOR``, ale klient nie dostanie
-        więcej, niż jest w magazynie. Cena to cena sprzedaży pomniejszona o rabat
-        z ``CLIENT_DISCOUNTS_PERCENT``.
+        Firma kupuje liczbę produktów z zakresu ``ISSUE_LINES``, a każdego z nich
+        ``min_stock`` razy mnożnik z ``ORDER_SIZE_FACTOR``. Firma typu ``BOTH`` nie
+        kupuje kategorii, które sama dostarcza. Osoba prywatna kupuje liczbę
+        produktów z zakresu ``PRIVATE_ISSUE_LINES``, po jednej sztuce. Klient nie
+        dostanie więcej, niż jest w magazynie, a cenę pomniejsza jego stały rabat.
 
         Args:
             moment: Moment wystawienia dokumentu.
         """
-        in_stock = [p for p in self.available_products(moment) if self.warehouse.total(p) > 0]
-        if not in_stock:
-            return
-
         client = self.rng.choices(self.clients, self.client_weights)[0]
-        discount = Decimal(self.rng.choice(CLIENT_DISCOUNTS_PERCENT)) / 100
+        private = client.tax_id is None
+        own_categories = self.supplied_categories.get(client.id, set())
+
+        offer = [
+            p for p in self.available_products(moment)
+            if self.warehouse.total(p) > 0
+            and p.category not in own_categories
+            and (p.unit == "szt." or not private)
+        ]
+        line_count = self.rng.randint(*(PRIVATE_ISSUE_LINES if private else ISSUE_LINES))
+        discount = Decimal(self.client_discounts[client.id]) / 100
         lines = []
 
-        for product in self.rng.sample(in_stock, min(len(in_stock), self.rng.randint(*ISSUE_LINES))):
-            demand = max(1, round(product.min_stock * self.rng.uniform(*ORDER_SIZE_FACTOR)))
+        for product in self.rng.sample(offer, min(len(offer), line_count)):
+            demand = 1 if private else max(1, round(product.min_stock * self.rng.uniform(*ORDER_SIZE_FACTOR)))
             quantity = min(demand, self.warehouse.total(product))
             price = _money(self.sale_prices[product.id] * (1 - discount))
 
@@ -455,18 +500,19 @@ class MovementSimulation:
         self.add_document("WZ", moment, client, lines)
 
     def relocate(self, moment: datetime) -> None:
-        """Tworzy dokument MM: przesunięcia produktów w obrębie ich stref.
+        """Tworzy dokument MM, który scala produkty leżące w kilku miejscach.
 
-        Liczba przesuwanych produktów pochodzi z zakresu ``TRANSFER_LINES``.
+        Liczba scalanych produktów pochodzi z zakresu ``TRANSFER_LINES``. Jeśli
+        żaden produkt nie jest rozproszony, dokument nie powstaje.
 
         Args:
             moment: Moment wystawienia dokumentu.
         """
-        in_stock = [p for p in self.products if self.warehouse.total(p) > 0]
+        scattered = [p for p in self.products if len(self.warehouse.places(p)) > 1]
         lines = []
 
-        for product in self.rng.sample(in_stock, min(len(in_stock), self.rng.randint(*TRANSFER_LINES))):
-            source, parts = self.warehouse.transfer(product, self.rng)
+        for product in self.rng.sample(scattered, min(len(scattered), self.rng.randint(*TRANSFER_LINES))):
+            source, parts = self.warehouse.transfer(product)
 
             for target, portion in parts:
                 lines.append(Line(product.id, source, target, portion, None))
@@ -483,6 +529,17 @@ class MovementSimulation:
             Produkty z ``created_at`` nie późniejszym niż ``moment``.
         """
         return [product for product in self.products if product.created_at <= moment]
+
+    def supplier_for(self, category: str) -> Contractor:
+        """Losuje dostawcę, który dostarcza produkty z danej kategorii.
+
+        Args:
+            category: Kategoria produktu.
+
+        Returns:
+            Jeden z dostawców tej kategorii.
+        """
+        return self.rng.choice([s for s in self.suppliers if category in self.supplied_categories[s.id]])
 
     def add_document(
         self,
@@ -552,19 +609,15 @@ def generate_stock_movements_data(
     return simulation.run(working_days(start, end), docs_per_day)
 
 
-def working_days(start: date, end: date) -> list[date]:
-    """Zwraca dni od poniedziałku do piątku z pominięciem polskich świąt.
+def _assign_categories(rng: Random, suppliers: list[Contractor], categories: list[str]) -> dict[int, set[str]]:
+    """Rozdziela kategorie między dostawców tak, żeby każda kategoria i każdy dostawca miały parę."""
+    shuffled = rng.sample(suppliers, len(suppliers))
+    supplied = {supplier.id: set() for supplier in suppliers}
 
-    Args:
-        start: Pierwszy dzień zakresu.
-        end: Ostatni dzień zakresu.
+    for i in range(max(len(suppliers), len(categories))):
+        supplied[shuffled[i % len(shuffled)].id].add(categories[i % len(categories)])
 
-    Returns:
-        Dni robocze w kolejności chronologicznej.
-    """
-    all_days = [start + timedelta(days=offset) for offset in range((end - start).days + 1)]
-
-    return [day for day in all_days if day.weekday() < 5 and day not in POLISH_HOLIDAYS]
+    return supplied
 
 
 def _random_moments(rng: Random, day: date, count: int) -> list[datetime]:

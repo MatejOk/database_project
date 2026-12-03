@@ -18,14 +18,16 @@ from generate_contractors_data import MIN_CONTRACTORS, generate_contractors_data
 from generate_locations_data import generate_locations_data
 from generate_products_data import MIN_PERIOD_DAYS, generate_products_data
 from generate_stock_levels_data import generate_stock_levels_data
-from generate_stock_movements_data import generate_stock_movements_data
+from generate_stock_movements_data import MAX_DOCS_PER_DAY, MIN_DOCS_PER_DAY, generate_stock_movements_data
 
 
 def parse_args() -> argparse.Namespace:
     """Wczytuje i sprawdza parametry podane w linii poleceń.
 
     Okres musi mieć co najmniej ``generate_products_data.MIN_PERIOD_DAYS`` dni,
-    a kontrahentów musi być co najmniej ``generate_contractors_data.MIN_CONTRACTORS``.
+    kontrahentów musi być co najmniej ``generate_contractors_data.MIN_CONTRACTORS``,
+    a średnia liczba dokumentów dziennie musi mieścić się między
+    ``generate_stock_movements_data.MIN_DOCS_PER_DAY`` a ``generate_stock_movements_data.MAX_DOCS_PER_DAY``.
 
     Returns:
         Parametry: ``seed``, ``start``, ``end``, ``contractors``, ``docs_per_day`` i ``output``.
@@ -35,7 +37,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--start", type=date.fromisoformat, default=date(2026, 1, 2), help="pierwszy dzień ruchów")
     parser.add_argument("--end", type=date.fromisoformat, default=date(2026, 11, 25), help="ostatni dzień ruchów")
     parser.add_argument("--contractors", type=int, default=40, help="liczba kontrahentów")
-    parser.add_argument("--docs-per-day", type=float, default=6, help="średnia liczba dokumentów dziennie")
+    parser.add_argument(
+        "--docs-per-day",
+        type=float,
+        default=6,
+        help=f"średnia liczba dokumentów dziennie, od {MIN_DOCS_PER_DAY} do {MAX_DOCS_PER_DAY}",
+    )
     parser.add_argument("--output", type=Path, default=Path(__file__).parent / "output" / "seed.sql")
     args = parser.parse_args()
 
@@ -43,8 +50,8 @@ def parse_args() -> argparse.Namespace:
         parser.error(f"okres musi mieć co najmniej {MIN_PERIOD_DAYS} dni")
     if args.contractors < MIN_CONTRACTORS:
         parser.error(f"--contractors musi wynosić co najmniej {MIN_CONTRACTORS}")
-    if args.docs_per_day <= 0:
-        parser.error("--docs-per-day musi być dodatnie")
+    if not MIN_DOCS_PER_DAY <= args.docs_per_day <= MAX_DOCS_PER_DAY:
+        parser.error(f"--docs-per-day musi wynosić od {MIN_DOCS_PER_DAY} do {MAX_DOCS_PER_DAY}")
 
     return args
 

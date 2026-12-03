@@ -1,7 +1,7 @@
 # Generator danych testowych
 
 Generuje spójne dane dla tabel `products`, `locations`, `contractors`, `stock_movements` i `stock_levels`.
-Ten sam `--seed` zawsze daje identyczne dane.
+Ten sam `--seed` zawsze daje identyczne dane, o ile zainstalowane są wersje bibliotek z `requirements.txt`.
 
 ## Instalacja
 
@@ -29,7 +29,7 @@ Wynik trafia do `output/seed.sql`. Parametry (`python main.py --help` pokazuje j
 ## Ładowanie do SQLite i kontrola spójności
 
 ```bash
-sqlite3 magazyn.db < sciezka/do/schema.sql
+sqlite3 magazyn.db < ../sql/schema.sql
 sqlite3 magazyn.db < output/seed.sql
 sqlite3 -box magazyn.db < verify.sql
 ```
