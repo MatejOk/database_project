@@ -11,32 +11,34 @@ DROP TABLE IF EXISTS products;
 -- 1. Kartoteka produktów (definicja towarów bez ilości)
 CREATE TABLE products (
     id              INTEGER PRIMARY KEY,
-    sku             VARCHAR(50) NOT NULL UNIQUE,
-    name            VARCHAR(150) NOT NULL,
-    category        VARCHAR(50),
-    unit            VARCHAR(20) NOT NULL,
-    unit_weight_kg  DECIMAL(10, 3),
-    min_stock       DECIMAL(12, 3),
-    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at      TIMESTAMP
+    sku             VARCHAR(50) NOT NULL UNIQUE CHECK (sku <> ''),
+    name            VARCHAR(150) NOT NULL CHECK (name <> ''),
+    category        VARCHAR(50) CHECK (category IN ('Elektronika', 'Kable', 'Akcesoria', 'Inne')),
+    unit            VARCHAR(20) NOT NULL CHECK (unit IN ('szt.', 'kg', 'm')),
+    unit_weight_kg  DECIMAL(10, 3) CHECK (unit_weight_kg > 0),
+    min_stock       DECIMAL(12, 3) CHECK (min_stock >= 0),
+    created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP,
+
+    CHECK (updated_at >= created_at)
 );
 
 -- 2. Fizyczne miejsca składowania w magazynie
 CREATE TABLE locations (
     id              INTEGER PRIMARY KEY,
-    code            VARCHAR(30) NOT NULL UNIQUE,
-    zone            VARCHAR(30),
-    max_weight_kg   DECIMAL(12, 3),
-    is_active       BOOLEAN DEFAULT TRUE
+    code            VARCHAR(30) NOT NULL UNIQUE CHECK (code <> ''),
+    zone            VARCHAR(30) CHECK (zone IN ('Strefa A', 'Strefa B', 'Strefa C')),
+    max_weight_kg   DECIMAL(12, 3) CHECK (max_weight_kg > 0),
+    is_active       BOOLEAN NOT NULL DEFAULT TRUE CHECK (is_active IN (0, 1))
 );
 
 -- 3. Kontrahenci (dostawcy i odbiorcy)
 CREATE TABLE contractors (
     id              INTEGER PRIMARY KEY,
-    name            VARCHAR(150) NOT NULL,
-    tax_id          VARCHAR(20),
-    contractor_type VARCHAR(20),
-    email           VARCHAR(120)
+    name            VARCHAR(150) NOT NULL CHECK (name <> ''),
+    tax_id          VARCHAR(20) UNIQUE CHECK (LENGTH(tax_id) = 10),
+    contractor_type VARCHAR(20) NOT NULL CHECK (contractor_type IN ('SUPPLIER', 'CLIENT', 'BOTH')),
+    email           VARCHAR(120) UNIQUE CHECK (email LIKE '%@%.%')
 );
 
 -- 4. Aktualny stan produktów w lokalizacjach (relacja N:M: products <-> locations)
