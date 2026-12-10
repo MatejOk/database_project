@@ -45,8 +45,8 @@ CREATE TABLE contractors (
 CREATE TABLE stock_levels (
     product_id      INTEGER NOT NULL,
     location_id     INTEGER NOT NULL,
-    quantity        DECIMAL(12, 3) NOT NULL,
-    updated_at      TIMESTAMP,
+    quantity        DECIMAL(12, 3) NOT NULL CHECK (quantity >= 0),
+    updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     PRIMARY KEY (product_id, location_id),
     FOREIGN KEY (product_id) REFERENCES products(id),
@@ -60,14 +60,20 @@ CREATE TABLE stock_movements (
     contractor_id     INTEGER,
     from_location_id  INTEGER,
     to_location_id    INTEGER,
-    movement_type     VARCHAR(10) NOT NULL,
-    quantity          DECIMAL(12, 3) NOT NULL,
-    unit_price        DECIMAL(12, 2),
-    document_ref      VARCHAR(60),
-    created_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    movement_type     VARCHAR(10) NOT NULL CHECK (movement_type IN ('PZ', 'WZ', 'MM')),
+    quantity          DECIMAL(12, 3) NOT NULL CHECK (quantity > 0),
+    unit_price        DECIMAL(12, 2) CHECK (unit_price > 0),
+    document_ref      VARCHAR(60) NOT NULL CHECK (document_ref <> ''),
+    created_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (product_id) REFERENCES products(id),
     FOREIGN KEY (contractor_id) REFERENCES contractors(id),
     FOREIGN KEY (from_location_id) REFERENCES locations(id),
-    FOREIGN KEY (to_location_id) REFERENCES locations(id)
+    FOREIGN KEY (to_location_id) REFERENCES locations(id),
+
+    CHECK (
+        (movement_type = 'PZ' AND from_location_id IS NULL AND to_location_id IS NOT NULL AND contractor_id IS NOT NULL AND unit_price IS NOT NULL) OR
+        (movement_type = 'WZ' AND from_location_id IS NOT NULL AND to_location_id IS NULL AND contractor_id IS NOT NULL AND unit_price IS NOT NULL) OR
+        (movement_type = 'MM' AND from_location_id IS NOT NULL AND to_location_id IS NOT NULL AND from_location_id <> to_location_id AND contractor_id IS NULL AND unit_price IS NULL)
+    )
 );
