@@ -5,6 +5,10 @@ i zapisuje wynik jako skrypt SQL z poleceniami ``INSERT``::
 
     python main.py
     python main.py --seed 7 --docs-per-day 10 --output output/seed.sql
+
+Tabeli ``stock_levels`` generator nie wypełnia. Stany liczy w bazie wyzwalacz
+``update_stock_levels`` z pliku ``sql/functions_triggers_roles.sql`` podczas
+wstawiania ruchów, dlatego ten plik trzeba załadować przed ``seed.sql``.
 """
 
 import argparse
@@ -17,7 +21,6 @@ from random import Random
 from generate_contractors_data import MIN_CONTRACTORS, generate_contractors_data
 from generate_locations_data import generate_locations_data
 from generate_products_data import MIN_PERIOD_DAYS, generate_products_data
-from generate_stock_levels_data import generate_stock_levels_data
 from generate_stock_movements_data import MAX_DOCS_PER_DAY, MIN_DOCS_PER_DAY, generate_stock_movements_data
 
 
@@ -99,17 +102,22 @@ def insert_statement(table: str, row: object) -> str:
 def write_sql(path: Path, tables: dict[str, list]) -> None:
     """Zapisuje wszystkie tabele do jednego pliku SQL objętego transakcją.
 
-    Na początku pliku włączane jest sprawdzanie kluczy obcych, które
-    w SQLite jest domyślnie wyłączone.
+    Wiersze mają jawne identyfikatory, dlatego na końcu pliku licznik ``IDENTITY``
+    każdej tabeli przestawiany jest za ostatni użyty ``id``. Dzięki temu kolejny
+    ``INSERT`` bez podanego ``id`` nie trafi na istniejący klucz.
 
     Args:
         path: Ścieżka pliku wynikowego.
         tables: Słownik ``{nazwa tabeli: lista wierszy}`` w kolejności wstawiania.
     """
-    lines = ["PRAGMA foreign_keys = ON;", "BEGIN;"]
+    lines = ["BEGIN;"]
 
     for table, rows in tables.items():
         lines += [insert_statement(table, row) for row in rows]
+
+    for table, rows in tables.items():
+        next_id = max(row.id for row in rows) + 1
+        lines.append(f"ALTER TABLE {table} ALTER COLUMN id RESTART WITH {next_id};")
 
     lines.append("COMMIT;")
 
@@ -118,7 +126,7 @@ def write_sql(path: Path, tables: dict[str, list]) -> None:
 
 
 def main() -> None:
-    """Generuje dane wszystkich tabel i zapisuje je do pliku SQL."""
+    """Generuje dane tabel i zapisuje je do pliku SQL."""
     args = parse_args()
     rng = Random(args.seed)
 
@@ -128,14 +136,12 @@ def main() -> None:
     stock_movements = generate_stock_movements_data(
         rng, products, locations, contractors, args.start, args.end, args.docs_per_day
     )
-    stock_levels = generate_stock_levels_data(stock_movements)
 
     tables = {
         "products": products,
         "locations": locations,
         "contractors": contractors,
         "stock_movements": stock_movements,
-        "stock_levels": stock_levels,
     }
     write_sql(args.output, tables)
 

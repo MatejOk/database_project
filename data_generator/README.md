@@ -1,6 +1,7 @@
 # Generator danych testowych
 
-Generuje spójne dane dla tabel `products`, `locations`, `contractors`, `stock_movements` i `stock_levels`.
+Generuje spójne dane dla tabel `products`, `locations`, `contractors` i `stock_movements`.
+Tabelę `stock_levels` wypełnia w bazie wyzwalacz z pliku `../sql/functions_triggers_roles.sql` podczas ładowania ruchów.
 Ten sam `--seed` zawsze daje identyczne dane, o ile zainstalowane są wersje bibliotek z `requirements.txt`.
 
 ## Instalacja
@@ -26,16 +27,17 @@ Wynik trafia do `output/seed.sql`. Parametry (`python main.py --help` pokazuje j
 | `--docs-per-day` | `6`               | średnia liczba dokumentów w dniu roboczym |
 | `--output`       | `output/seed.sql` | plik wynikowy                             |
 
-## Ładowanie do SQLite i kontrola spójności
+## Ładowanie do PostgreSQL i kontrola spójności
 
 ```bash
-sqlite3 magazyn.db < ../sql/schema.sql
-sqlite3 magazyn.db < output/seed.sql
-sqlite3 -box magazyn.db < verify.sql
+createdb magazyn
+psql -d magazyn -v ON_ERROR_STOP=1 -f ../sql/schema.sql
+psql -d magazyn -v ON_ERROR_STOP=1 -f ../sql/functions_triggers_roles.sql
+psql -d magazyn -v ON_ERROR_STOP=1 -f output/seed.sql
+psql -d magazyn -f verify.sql
 ```
 
 `verify.sql` zwraca 14 reguł z liczbą naruszeń. Przy poprawnych danych każda liczba wynosi `0`.
-Te same pliki można też otworzyć w zakładce „Execute SQL” programu DB Browser for SQLite.
 
 ## Skrypty
 
@@ -46,7 +48,6 @@ Te same pliki można też otworzyć w zakładce „Execute SQL” programu DB Br
 | `generate_locations_data.py`       | lokalizacje w trzech strefach i wybór strefy dla produktu                      |
 | `generate_contractors_data.py`     | dostawcy, klienci i osoby prywatne z biblioteki Faker                          |
 | `generate_stock_movements_data.py` | symulacja dni roboczych, która tworzy dokumenty PZ, WZ i MM                    |
-| `generate_stock_levels_data.py`    | stany magazynowe policzone z sumy ruchów                                       |
 | `verify.sql`                       | zapytania sprawdzające spójność danych w bazie                                 |
 
 Jak przygotować środowisko:

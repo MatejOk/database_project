@@ -23,7 +23,6 @@
             <li><a href="generate_contractors_data.html">generate_contractors_data</a></li>
             <li><a href="generate_locations_data.html">generate_locations_data</a></li>
             <li><a href="generate_products_data.html">generate_products_data</a></li>
-            <li><a href="generate_stock_levels_data.html">generate_stock_levels_data</a></li>
             <li><a href="generate_stock_movements_data.html">generate_stock_movements_data</a></li>
     </ul>
 </div>
@@ -49,8 +48,8 @@ wszystkie skrypty w kolejności zgodnej z kluczami obcymi i zapisuje wynik do <c
 <li>Zakładamy, że początkowo magazyn jest pusty. Tworzymy oś czasu z dni roboczych i na tej osi
 losujemy ruchy produktów: przyjęcia (PZ), wydania (WZ) i zmiany lokalizacji (MM)
 (<a href="generate_stock_movements_data.html"><code>generate_stock_movements_data</code></a>).</li>
-<li>Na podstawie ruchów wyliczamy końcowe stany magazynowe <code>stock_levels</code>
-(<a href="generate_stock_levels_data.html"><code>generate_stock_levels_data</code></a>).</li>
+<li>Stanów magazynowych <code>stock_levels</code> generator nie wypisuje. Podczas ładowania <code>seed.sql</code>
+liczy je w bazie wyzwalacz z pliku <code>sql/functions_triggers_roles.sql</code>.</li>
 </ol>
 
     </main>

@@ -34,7 +34,7 @@ numbering AS (
     SELECT COUNT(DISTINCT document_ref) AS documents,
            MAX(CAST(substr(document_ref, length(movement_type) + 10) AS INTEGER)) AS last_number
     FROM stock_movements
-    GROUP BY movement_type, strftime('%Y/%m', created_at)
+    GROUP BY movement_type, to_char(created_at, 'YYYY/MM')
 ),
 checks AS (
     SELECT 1 AS nr, 'stock_levels = suma ruchów dla pary produkt-lokalizacja' AS rule, COUNT(*) AS violations
@@ -82,7 +82,7 @@ checks AS (
     UNION ALL
     SELECT 7, 'numer dokumentu zgodny z typem i miesiącem ruchu', COUNT(*)
     FROM stock_movements
-    WHERE document_ref NOT LIKE movement_type || '/' || strftime('%Y/%m', created_at) || '/%'
+    WHERE document_ref NOT LIKE movement_type || '/' || to_char(created_at, 'YYYY/MM') || '/%'
 
     UNION ALL
     SELECT 8, 'dokument ma jeden typ, jednego kontrahenta i jedną datę', COUNT(*)

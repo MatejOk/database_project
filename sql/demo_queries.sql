@@ -1,5 +1,5 @@
 -- Proste zapytania SELECT pokazujące działanie bazy, dane oraz relacje między tabelami
--- Uruchomienie w SQLite: sqlite3 -box magazyn.db ".read sql/demo_queries.sql"
+-- Uruchomienie w PostgreSQL: psql -d magazyn -f sql/demo_queries.sql
 
 -- 1. Ile rekordów mamy w każdej tabeli
 SELECT 'products' AS tabela, COUNT(*) AS liczba_wierszy FROM products
@@ -51,10 +51,10 @@ SELECT
 FROM products p
 LEFT JOIN stock_levels sl ON sl.product_id = p.id
 GROUP BY p.id
-HAVING stan_calkowity < p.min_stock
+HAVING COALESCE(SUM(sl.quantity), 0) < p.min_stock
 ORDER BY p.sku;
 
--- 5. Historia ruchów jednego produktu (pierwsze 10 operacji)
+-- 5. Historia ruchów jednego produktu (ostatnie 10 operacji)
 -- Pokazuje relacje stock_movements z products, contractors oraz locations (skąd -> dokąd)
 -- Na tym przykładzie widać wszystkie 3 typy ruchów:
 --   PZ -> ma kontrahenta i lokalizację docelową (skad = NULL)
@@ -74,8 +74,8 @@ JOIN products p ON p.id = m.product_id
 LEFT JOIN contractors c ON c.id = m.contractor_id
 LEFT JOIN locations l_from ON l_from.id = m.from_location_id
 LEFT JOIN locations l_to ON l_to.id = m.to_location_id
-WHERE p.sku = 'LAPTOP-THINKPAD-T16-I5-16-512'
-ORDER BY m.created_at
+WHERE p.sku = 'LAPTOP-THINKPAD-T16'
+ORDER BY m.created_at DESC, m.id DESC
 LIMIT 10;
 
 -- 6. Ile było ruchów i dokumentów każdego typu (PZ, WZ, MM)?

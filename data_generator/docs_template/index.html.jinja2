@@ -17,8 +17,8 @@ wszystkie skrypty w kolejności zgodnej z kluczami obcymi i zapisuje wynik do `o
 2. Zakładamy, że początkowo magazyn jest pusty. Tworzymy oś czasu z dni roboczych i na tej osi
    losujemy ruchy produktów: przyjęcia (PZ), wydania (WZ) i zmiany lokalizacji (MM)
    ([`generate_stock_movements_data`](generate_stock_movements_data.html)).
-3. Na podstawie ruchów wyliczamy końcowe stany magazynowe `stock_levels`
-   ([`generate_stock_levels_data`](generate_stock_levels_data.html)).
+3. Stanów magazynowych `stock_levels` generator nie wypisuje. Podczas ładowania `seed.sql`
+   liczy je w bazie wyzwalacz z pliku `sql/functions_triggers_roles.sql`.
 {% endset %}
 
 {% block content %}
