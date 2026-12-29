@@ -50,26 +50,27 @@ psql -d magazyn -f verify.sql
 | `generate_stock_movements_data.py` | symulacja dni roboczych, która tworzy dokumenty PZ, WZ i MM                    |
 | `verify.sql`                       | zapytania sprawdzające spójność danych w bazie                                 |
 
-Jak przygotować środowisko:
+## Dokumentacja
+
+### Przygotowanie środowiska
 
 ```bash
-cd ~/Downloads/studia/semestr3/bazyDanych/projekt/database_project/data_generator
-
+cd ./data_generator
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt pdoc
 ```
 
-Jak wygenerować dokumentację:
+### Generowanie dokumentacji
 
 ```bash
-cd ~/Downloads/studia/semestr3/bazyDanych/projekt/database_project/data_generator
+cd ./data_generator
 source .venv/bin/activate
 pdoc --docformat google -t docs_template -o docs ./main.py ./generate_*.py
 ```
 
 Opis na stronie głównej dokumentacji znajduje się w pliku `docs_template/index.html.jinja2`.
 
-Jak odpalić dokumentację lokalnie:
+### Podgląd lokalny
 
 Wystarczy otworzyć plik `docs/index.html`.
