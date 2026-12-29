@@ -8,7 +8,7 @@ Relacyjna baza danych (PostgreSQL) do zarządzania stanami magazynowymi, lokaliz
 - `sql/schema.sql` – skrypt tworzący 5 tabel bazy danych wraz z kluczami głównymi i obcymi (relacjami).
 - `sql/functions_triggers_roles.sql` – funkcje, wyzwalacze i role.
 - `sql/demo_queries.sql` – proste zapytania `SELECT` pokazujące dane i relacje między tabelami.
-- `data_generator/` – generator spójnych danych testowych (`output/seed.sql`) oraz testy spójności (`verify.sql`).
+- `data_generator/` – generator spójnych danych testowych (`output/seed.sql`), testy spójności (`verify.sql`) oraz wygenerowana dokumentacja HTML (`docs/`).
 
 ## Tabele i relacje
 

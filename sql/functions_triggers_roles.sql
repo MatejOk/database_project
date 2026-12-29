@@ -49,7 +49,7 @@ RETURNS TRIGGER
 LANGUAGE plpgsql
 AS $$
 BEGIN
-    NEW.updated_at := LOCALTIMESTAMP(0);
+    NEW.updated_at := LOCALTIMESTAMP;
     RETURN NEW;
 END;
 $$;

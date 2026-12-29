@@ -12,7 +12,7 @@ CREATE TABLE products (
     name            VARCHAR(150) NOT NULL CHECK (name <> ''),
     category        VARCHAR(50) CHECK (category IN ('Elektronika', 'Kable', 'Akcesoria', 'Inne')),
     unit            VARCHAR(20) NOT NULL CHECK (unit IN ('szt.', 'kg', 'm')),
-    unit_weight_kg  DECIMAL(10, 3) CHECK (unit_weight_kg > 0),
+    unit_weight_kg  DECIMAL(10, 3) NOT NULL CHECK (unit_weight_kg > 0),
     min_stock       DECIMAL(12, 3) CHECK (min_stock >= 0),
     created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      TIMESTAMP,
